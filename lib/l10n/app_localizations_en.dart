@@ -208,13 +208,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not understand the date. Try saying e.g. 20 December 2026 or today.';
 
   @override
-  String get purchaseVoiceTooltip => 'Input purchase date with voice';
-
-  @override
-  String get purchaseVoiceInvalid =>
-      'Could not understand the date. Try saying e.g. 20 December 2026 or today.';
-
-  @override
   String get expiryDateLabel => 'Expiry date';
 
   @override
@@ -417,17 +410,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addCategory => 'Add category';
 
   @override
-  String get purchaseDateLabel => 'Purchase date (optional)';
-
-  @override
-  String get selectPurchaseDate => 'Select purchase date';
-
-  @override
-  String purchasedOn(String date) {
-    return 'Purchased $date';
-  }
-
-  @override
   String get clearDate => 'Clear date';
 
   @override
@@ -524,9 +506,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Try another category or change the sort.';
 
   @override
-  String get purchaseDateDisplayLabel => 'Purchase date';
-
-  @override
   String get quantityDisplayLabel => 'Quantity';
 
   @override
@@ -602,7 +581,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody1 =>
-      'Save products with batch, quantity, purchase date, and expiry date. One product name can have multiple batches.';
+      'Save products with batch, quantity, manufacture date, and expiry date. One product name can have multiple batches.';
 
   @override
   String get onboardingTitle2 => 'Reminders that fit each category';
@@ -784,7 +763,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlock => 'Unlock';
 
   @override
-  String get searchProductsHint => 'Search product name or batch';
+  String get searchProductsHint =>
+      'Search product name, batch, barcode, or location';
 
   @override
   String get statusFilterLabel => 'Status';
@@ -945,4 +925,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedbackOpenFailed => 'Couldn\'t open the feedback form.';
+
+  @override
+  String get shoppingLinkedProduct => 'Linked to product';
+
+  @override
+  String productRestockedMessage(String name) {
+    return '$name restocked';
+  }
+
+  @override
+  String get disableNotifications => 'Turn off notifications';
+
+  @override
+  String get enableNotifications => 'Turn on notifications';
+
+  @override
+  String get notificationsDisabled => 'Notifications off for this product';
+
+  @override
+  String get dueToday => 'Due today';
+
+  @override
+  String get remainingDayUnit => 'days';
+
+  @override
+  String get dateFormatLabel => 'Date format';
+
+  @override
+  String get dateFormatYmd => 'yyyy/MM/dd';
+
+  @override
+  String get dateFormatMdy => 'MM/dd/yyyy';
+
+  @override
+  String get dateFormatDmy => 'dd/MM/yyyy';
+
+  @override
+  String get manufactureVoiceTooltip => 'Input manufacture date with voice';
+
+  @override
+  String get manufactureVoiceInvalid =>
+      'Could not understand the date. Try saying e.g. 20 December 2026 or today.';
+
+  @override
+  String get manufactureDateLabel => 'Manufacture date (optional)';
+
+  @override
+  String get selectManufactureDate => 'Select manufacture date';
+
+  @override
+  String manufacturedOn(String date) {
+    return 'Manufactured $date';
+  }
+
+  @override
+  String get manufactureDateDisplayLabel => 'Manufacture date';
+
+  @override
+  String get shelfLifeLabel => 'Shelf life (days, optional)';
+
+  @override
+  String get shelfLifeHint =>
+      'Fill to calculate expiry date automatically from manufacture date.';
+
+  @override
+  String get shelfLifeInvalid => 'Enter a valid number of days';
+
+  @override
+  String get shelfLifeNeedsManufacture => 'Select manufacture date first';
+
+  @override
+  String get locationLabel => 'Location (optional)';
+
+  @override
+  String get locationHint => 'e.g. Fridge, shelf A';
+
+  @override
+  String get photoLabel => 'Product photo (optional)';
+
+  @override
+  String get photoGallery => 'Gallery';
+
+  @override
+  String get photoCamera => 'Camera';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoCropTitle => 'Crop photo';
+
+  @override
+  String get photoError => 'Could not process the photo';
+
+  @override
+  String get barcodeLabel => 'Barcode / QR (optional)';
+
+  @override
+  String get scanBarcode => 'Scan barcode / QR';
+
+  @override
+  String get barcodeScanFailed => 'Failed to read the barcode';
+
+  @override
+  String barcodeAlreadyUsed(String name) {
+    return 'Barcode is already used by $name';
+  }
 }

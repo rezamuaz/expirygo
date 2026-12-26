@@ -41,9 +41,13 @@ class AppDatabase {
         'batch TEXT NOT NULL DEFAULT \'\', '
         'category_id TEXT, '
         'expiry_date INTEGER NOT NULL, '
-        'purchase_date INTEGER, '
+        'manufacture_date INTEGER, '
         'quantity INTEGER, '
+        'location TEXT, '
+        'barcode TEXT, '
+        'photo_path TEXT, '
         'notes TEXT, '
+        'notifications_enabled INTEGER NOT NULL DEFAULT 1, '
         'created_at INTEGER NOT NULL)',
       );
 
@@ -60,9 +64,36 @@ class AppDatabase {
           'ALTER TABLE products ADD COLUMN category_id TEXT',
         );
       }
-      if (!columnNames.contains('purchase_date')) {
+      if (!columnNames.contains('manufacture_date')) {
         await tx.execute(
-          'ALTER TABLE products ADD COLUMN purchase_date INTEGER',
+          'ALTER TABLE products ADD COLUMN manufacture_date INTEGER',
+        );
+        if (columnNames.contains('purchase_date')) {
+          await tx.execute(
+            'UPDATE products SET manufacture_date = purchase_date '
+            'WHERE manufacture_date IS NULL',
+          );
+        }
+      }
+      if (!columnNames.contains('location')) {
+        await tx.execute(
+          'ALTER TABLE products ADD COLUMN location TEXT',
+        );
+      }
+      if (!columnNames.contains('photo_path')) {
+        await tx.execute(
+          'ALTER TABLE products ADD COLUMN photo_path TEXT',
+        );
+      }
+      if (!columnNames.contains('barcode')) {
+        await tx.execute(
+          'ALTER TABLE products ADD COLUMN barcode TEXT',
+        );
+      }
+      if (!columnNames.contains('notifications_enabled')) {
+        await tx.execute(
+          'ALTER TABLE products '
+          'ADD COLUMN notifications_enabled INTEGER NOT NULL DEFAULT 1',
         );
       }
 
@@ -125,9 +156,20 @@ class AppDatabase {
         'id INTEGER PRIMARY KEY AUTOINCREMENT, '
         'name TEXT NOT NULL, '
         'quantity INTEGER, '
+        'product_id INTEGER, '
         'is_checked INTEGER NOT NULL DEFAULT 0, '
         'created_at INTEGER NOT NULL)',
       );
+      final shoppingColumns = await tx.getAll(
+        'PRAGMA table_info(shopping_items)',
+      );
+      final shoppingColumnNames =
+          shoppingColumns.map((row) => row['name'] as String).toSet();
+      if (!shoppingColumnNames.contains('product_id')) {
+        await tx.execute(
+          'ALTER TABLE shopping_items ADD COLUMN product_id INTEGER',
+        );
+      }
 
       await tx.execute(
         'CREATE TABLE IF NOT EXISTS users ('

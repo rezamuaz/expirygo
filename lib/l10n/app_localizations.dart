@@ -449,18 +449,6 @@ abstract class AppLocalizations {
   /// **'Could not understand the date. Try saying e.g. 20 December 2026 or today.'**
   String get expiryVoiceInvalid;
 
-  /// No description provided for @purchaseVoiceTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Input purchase date with voice'**
-  String get purchaseVoiceTooltip;
-
-  /// No description provided for @purchaseVoiceInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not understand the date. Try saying e.g. 20 December 2026 or today.'**
-  String get purchaseVoiceInvalid;
-
   /// No description provided for @expiryDateLabel.
   ///
   /// In en, this message translates to:
@@ -827,24 +815,6 @@ abstract class AppLocalizations {
   /// **'Add category'**
   String get addCategory;
 
-  /// No description provided for @purchaseDateLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase date (optional)'**
-  String get purchaseDateLabel;
-
-  /// No description provided for @selectPurchaseDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Select purchase date'**
-  String get selectPurchaseDate;
-
-  /// No description provided for @purchasedOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchased {date}'**
-  String purchasedOn(String date);
-
   /// No description provided for @clearDate.
   ///
   /// In en, this message translates to:
@@ -1025,12 +995,6 @@ abstract class AppLocalizations {
   /// **'Try another category or change the sort.'**
   String get noFilteredProductsSubtitle;
 
-  /// No description provided for @purchaseDateDisplayLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase date'**
-  String get purchaseDateDisplayLabel;
-
   /// No description provided for @quantityDisplayLabel.
   ///
   /// In en, this message translates to:
@@ -1142,7 +1106,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody1.
   ///
   /// In en, this message translates to:
-  /// **'Save products with batch, quantity, purchase date, and expiry date. One product name can have multiple batches.'**
+  /// **'Save products with batch, quantity, manufacture date, and expiry date. One product name can have multiple batches.'**
   String get onboardingBody1;
 
   /// No description provided for @onboardingTitle2.
@@ -1472,7 +1436,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchProductsHint.
   ///
   /// In en, this message translates to:
-  /// **'Search product name or batch'**
+  /// **'Search product name, batch, barcode, or location'**
   String get searchProductsHint;
 
   /// No description provided for @statusFilterLabel.
@@ -1774,6 +1738,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open the feedback form.'**
   String get feedbackOpenFailed;
+
+  /// No description provided for @shoppingLinkedProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to product'**
+  String get shoppingLinkedProduct;
+
+  /// No description provided for @productRestockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} restocked'**
+  String productRestockedMessage(String name);
+
+  /// No description provided for @disableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off notifications'**
+  String get disableNotifications;
+
+  /// No description provided for @enableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get enableNotifications;
+
+  /// No description provided for @notificationsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications off for this product'**
+  String get notificationsDisabled;
+
+  /// No description provided for @dueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get dueToday;
+
+  /// No description provided for @remainingDayUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get remainingDayUnit;
+
+  /// No description provided for @dateFormatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date format'**
+  String get dateFormatLabel;
+
+  /// No description provided for @dateFormatYmd.
+  ///
+  /// In en, this message translates to:
+  /// **'yyyy/MM/dd'**
+  String get dateFormatYmd;
+
+  /// No description provided for @dateFormatMdy.
+  ///
+  /// In en, this message translates to:
+  /// **'MM/dd/yyyy'**
+  String get dateFormatMdy;
+
+  /// No description provided for @dateFormatDmy.
+  ///
+  /// In en, this message translates to:
+  /// **'dd/MM/yyyy'**
+  String get dateFormatDmy;
+
+  /// No description provided for @manufactureVoiceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Input manufacture date with voice'**
+  String get manufactureVoiceTooltip;
+
+  /// No description provided for @manufactureVoiceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not understand the date. Try saying e.g. 20 December 2026 or today.'**
+  String get manufactureVoiceInvalid;
+
+  /// No description provided for @manufactureDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacture date (optional)'**
+  String get manufactureDateLabel;
+
+  /// No description provided for @selectManufactureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select manufacture date'**
+  String get selectManufactureDate;
+
+  /// No description provided for @manufacturedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufactured {date}'**
+  String manufacturedOn(String date);
+
+  /// No description provided for @manufactureDateDisplayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacture date'**
+  String get manufactureDateDisplayLabel;
+
+  /// No description provided for @shelfLifeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf life (days, optional)'**
+  String get shelfLifeLabel;
+
+  /// No description provided for @shelfLifeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill to calculate expiry date automatically from manufacture date.'**
+  String get shelfLifeHint;
+
+  /// No description provided for @shelfLifeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number of days'**
+  String get shelfLifeInvalid;
+
+  /// No description provided for @shelfLifeNeedsManufacture.
+  ///
+  /// In en, this message translates to:
+  /// **'Select manufacture date first'**
+  String get shelfLifeNeedsManufacture;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location (optional)'**
+  String get locationLabel;
+
+  /// No description provided for @locationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Fridge, shelf A'**
+  String get locationHint;
+
+  /// No description provided for @photoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product photo (optional)'**
+  String get photoLabel;
+
+  /// No description provided for @photoGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get photoGallery;
+
+  /// No description provided for @photoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get photoCamera;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get photoRemove;
+
+  /// No description provided for @photoCropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop photo'**
+  String get photoCropTitle;
+
+  /// No description provided for @photoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not process the photo'**
+  String get photoError;
+
+  /// No description provided for @barcodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode / QR (optional)'**
+  String get barcodeLabel;
+
+  /// No description provided for @scanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode / QR'**
+  String get scanBarcode;
+
+  /// No description provided for @barcodeScanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to read the barcode'**
+  String get barcodeScanFailed;
+
+  /// No description provided for @barcodeAlreadyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode is already used by {name}'**
+  String barcodeAlreadyUsed(String name);
 }
 
 class _AppLocalizationsDelegate

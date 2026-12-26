@@ -10,6 +10,7 @@ import 'core/l10n/locale_controller.dart';
 import 'core/services/in_app_review_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
+import 'core/utils/date_format_controller.dart';
 import 'features/auth/presentation/pages/splash_page.dart';
 
 class ExpiryGoApp extends ConsumerStatefulWidget {
@@ -28,6 +29,7 @@ class _ExpiryGoAppState extends ConsumerState<ExpiryGoApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       unawaited(ref.read(localeControllerProvider.notifier).load());
       unawaited(ref.read(themeControllerProvider.notifier).load());
+      unawaited(ref.read(dateFormatControllerProvider.notifier).load());
       try {
         await ref.read(inAppReviewServiceProvider).monitor();
       } catch (_) {}

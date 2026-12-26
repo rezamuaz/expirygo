@@ -78,6 +78,8 @@ List<int> _sampleExcel() {
     TextCellValue('Category'),
     TextCellValue('Expiry Date'),
     TextCellValue('Quantity'),
+    TextCellValue('Barcode'),
+    TextCellValue('Location'),
   ]);
   sheet.appendRow([
     TextCellValue('Susu UHT'),
@@ -85,6 +87,8 @@ List<int> _sampleExcel() {
     TextCellValue('Kategori Baru'),
     TextCellValue('2026-12-31'),
     IntCellValue(3),
+    TextCellValue('8991234567890'),
+    TextCellValue('Fridge'),
   ]);
   sheet.appendRow([
     TextCellValue('Rusak'),
@@ -122,6 +126,8 @@ void main() {
     expect(products.saved.first.name, 'Susu UHT');
     expect(products.saved.first.categoryId, 'custom_1');
     expect(products.saved.first.quantity, 3);
+    expect(products.saved.first.barcode, '8991234567890');
+    expect(products.saved.first.location, 'Fridge');
     expect(categories.createCount, 1);
     expect(categories.categories.first.name, 'Kategori Baru');
   });

@@ -30,16 +30,21 @@ class ProductLocalDatasource {
     return database.writeTransaction((tx) async {
       await tx.execute(
         'INSERT INTO products '
-        '(name, batch, category_id, expiry_date, purchase_date, quantity, notes, created_at) '
-        'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        '(name, batch, category_id, expiry_date, manufacture_date, quantity, '
+        'location, barcode, photo_path, notes, notifications_enabled, created_at) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
           product.name,
           product.batch,
           product.categoryId,
           product.expiryDate.millisecondsSinceEpoch,
-          product.purchaseDate?.millisecondsSinceEpoch,
+          product.manufactureDate?.millisecondsSinceEpoch,
           product.quantity,
+          product.location,
+          product.barcode,
+          product.photoPath,
           product.notes,
+          product.notificationsEnabled ? 1 : 0,
           product.createdAt.millisecondsSinceEpoch,
         ],
       );
@@ -56,16 +61,21 @@ class ProductLocalDatasource {
     await database.writeTransaction((tx) async {
       await tx.execute(
         'UPDATE products SET name = ?, batch = ?, category_id = ?, '
-        'expiry_date = ?, purchase_date = ?, quantity = ?, notes = ? '
+        'expiry_date = ?, manufacture_date = ?, quantity = ?, location = ?, '
+        'barcode = ?, photo_path = ?, notes = ?, notifications_enabled = ? '
         'WHERE id = ?',
         [
           product.name,
           product.batch,
           product.categoryId,
           product.expiryDate.millisecondsSinceEpoch,
-          product.purchaseDate?.millisecondsSinceEpoch,
+          product.manufactureDate?.millisecondsSinceEpoch,
           product.quantity,
+          product.location,
+          product.barcode,
+          product.photoPath,
           product.notes,
+          product.notificationsEnabled ? 1 : 0,
           id,
         ],
       );

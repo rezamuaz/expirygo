@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>ExpiryGo uses the camera to take product photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ExpiryGo uses the photo library to choose product photos.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to unlock ExpiryGo</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -4,7 +4,9 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
+import 'package:expirygo/features/products/domain/entities/product.dart';
 import 'package:expirygo/features/products/presentation/controllers/products_controller.dart';
+import 'package:expirygo/features/shopping/domain/entities/shopping_item.dart';
 import 'package:expirygo/features/shopping/presentation/controllers/shopping_controller.dart';
 
 class ShoppingPage extends ConsumerStatefulWidget {
@@ -44,6 +46,36 @@ class _ShoppingPageState extends ConsumerState<ShoppingPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(context.l10n.lowStockAddedMessage(added))),
+    );
+  }
+
+  Product? _productForItem(List<Product> products, int? productId) {
+    if (productId == null) return null;
+    for (final product in products) {
+      if (product.id == productId) return product;
+    }
+    return null;
+  }
+
+  Future<void> _restockItem(ShoppingItem item, Product product) async {
+    final amount = await showDialog<int>(
+      context: context,
+      builder: (_) => _ShoppingRestockDialog(
+        productName: product.name,
+        initialAmount: item.quantity ?? 1,
+      ),
+    );
+    if (amount == null || amount <= 0 || !mounted) return;
+    await ref.read(productsControllerProvider.notifier).restock(product, amount);
+    final itemId = item.id;
+    if (itemId != null && !item.isChecked) {
+      await ref.read(shoppingControllerProvider.notifier).toggle(itemId, true);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.productRestockedMessage(product.name)),
+      ),
     );
   }
 
@@ -160,6 +192,15 @@ class _ShoppingPageState extends ConsumerState<ShoppingPage> {
                               const SizedBox(height: AppSpacing.s10),
                           itemBuilder: (context, index) {
                             final item = state.items[index];
+                            final linkedProduct = _productForItem(
+                              products,
+                              item.productId,
+                            );
+                            final subtitleParts = <String>[
+                              if (item.quantity != null) 'x${item.quantity}',
+                              if (linkedProduct != null)
+                                l10n.shoppingLinkedProduct,
+                            ];
                             return Card(
                               margin: EdgeInsets.zero,
                               child: ListTile(
@@ -180,15 +221,31 @@ class _ShoppingPageState extends ConsumerState<ShoppingPage> {
                                         : null,
                                   ),
                                 ),
-                                subtitle: item.quantity == null
+                                subtitle: subtitleParts.isEmpty
                                     ? null
-                                    : Text('x${item.quantity}'),
-                                trailing: IconButton(
-                                  onPressed: item.id == null
-                                      ? null
-                                      : () => controller.delete(item.id!),
-                                  tooltip: l10n.delete,
-                                  icon: const Icon(Icons.delete_outline_rounded),
+                                    : Text(subtitleParts.join(' • ')),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (linkedProduct != null)
+                                      IconButton(
+                                        onPressed: () =>
+                                            _restockItem(item, linkedProduct),
+                                        tooltip: l10n.restockTitle,
+                                        icon: const Icon(
+                                          Icons.inventory_2_outlined,
+                                        ),
+                                      ),
+                                    IconButton(
+                                      onPressed: item.id == null
+                                          ? null
+                                          : () => controller.delete(item.id!),
+                                      tooltip: l10n.delete,
+                                      icon: const Icon(
+                                        Icons.delete_outline_rounded,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             );
@@ -258,6 +315,85 @@ class _AddShoppingItemDialogState extends State<_AddShoppingItemDialog> {
               labelText: l10n.quantityLabel,
               border: const OutlineInputBorder(),
             ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(l10n.saveAction),
+        ),
+      ],
+    );
+  }
+}
+
+class _ShoppingRestockDialog extends StatefulWidget {
+  const _ShoppingRestockDialog({
+    required this.productName,
+    required this.initialAmount,
+  });
+
+  final String productName;
+  final int initialAmount;
+
+  @override
+  State<_ShoppingRestockDialog> createState() =>
+      _ShoppingRestockDialogState();
+}
+
+class _ShoppingRestockDialogState extends State<_ShoppingRestockDialog> {
+  late final TextEditingController _amountController;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _amountController = TextEditingController(
+      text: '${widget.initialAmount}',
+    );
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final amount = int.tryParse(_amountController.text.trim());
+    if (amount == null || amount <= 0) {
+      setState(() => _error = context.l10n.quantityInvalid);
+      return;
+    }
+    Navigator.of(context).pop(amount);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.restockTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.productName),
+          const SizedBox(height: AppSpacing.s12),
+          TextField(
+            controller: _amountController,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: l10n.restockAmountLabel,
+              errorText: _error,
+              border: const OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _submit(),
           ),
         ],
       ),

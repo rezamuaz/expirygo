@@ -7,9 +7,13 @@ class ProductModel {
     required this.batch,
     this.categoryId,
     required this.expiryDate,
-    this.purchaseDate,
+    this.manufactureDate,
     this.quantity,
+    this.location,
+    this.barcode,
+    this.photoPath,
     this.notes,
+    this.notificationsEnabled = true,
     required this.createdAt,
   });
 
@@ -18,9 +22,13 @@ class ProductModel {
   final String batch;
   final String? categoryId;
   final DateTime expiryDate;
-  final DateTime? purchaseDate;
+  final DateTime? manufactureDate;
   final int? quantity;
+  final String? location;
+  final String? barcode;
+  final String? photoPath;
   final String? notes;
+  final bool notificationsEnabled;
   final DateTime createdAt;
 
   factory ProductModel.fromEntity(Product product) {
@@ -30,26 +38,36 @@ class ProductModel {
       batch: product.batch,
       categoryId: product.categoryId,
       expiryDate: product.expiryDate,
-      purchaseDate: product.purchaseDate,
+      manufactureDate: product.manufactureDate,
       quantity: product.quantity,
+      location: product.location,
+      barcode: product.barcode,
+      photoPath: product.photoPath,
       notes: product.notes,
+      notificationsEnabled: product.notificationsEnabled,
       createdAt: product.createdAt,
     );
   }
 
   factory ProductModel.fromRow(Map<String, Object?> row) {
-    final purchaseDate = row['purchase_date'] as int?;
+    final manufactureDate =
+        (row['manufacture_date'] as int?) ?? (row['purchase_date'] as int?);
     return ProductModel(
       id: row['id'] as int?,
       name: row['name'] as String,
       batch: (row['batch'] as String?) ?? '',
       categoryId: row['category_id'] as String?,
       expiryDate: DateTime.fromMillisecondsSinceEpoch(row['expiry_date'] as int),
-      purchaseDate: purchaseDate == null
+      manufactureDate: manufactureDate == null
           ? null
-          : DateTime.fromMillisecondsSinceEpoch(purchaseDate),
+          : DateTime.fromMillisecondsSinceEpoch(manufactureDate),
       quantity: row['quantity'] as int?,
+      location: row['location'] as String?,
+      barcode: row['barcode'] as String?,
+      photoPath: row['photo_path'] as String?,
       notes: row['notes'] as String?,
+      notificationsEnabled:
+          (row['notifications_enabled'] as int? ?? 1) == 1,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
     );
   }
@@ -61,9 +79,13 @@ class ProductModel {
       batch: batch,
       categoryId: categoryId,
       expiryDate: expiryDate,
-      purchaseDate: purchaseDate,
+      manufactureDate: manufactureDate,
       quantity: quantity,
+      location: location,
+      barcode: barcode,
+      photoPath: photoPath,
       notes: notes,
+      notificationsEnabled: notificationsEnabled,
       createdAt: createdAt,
     );
   }

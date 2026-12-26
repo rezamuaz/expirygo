@@ -66,6 +66,9 @@ dependencies:
   local_auth: ^3.0.4
   url_launcher: ^6.3.3
   google_fonts: ^9.0.0
+  image_picker: ^1.2.4
+  image_cropper: ^14.1.0
+  ai_barcode_scanner: ^8.2.0
 
 dev_dependencies:
   flutter_test:

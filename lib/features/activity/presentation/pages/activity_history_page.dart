@@ -5,6 +5,7 @@ import 'package:expirygo/features/activity/domain/entities/activity_entry.dart';
 import 'package:expirygo/features/activity/presentation/controllers/activity_controller.dart';
 import 'package:expirygo/core/constants/app_constants.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
+import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/utils/date_formatter.dart';
 
 class ActivityHistoryPage extends ConsumerStatefulWidget {
@@ -53,6 +54,7 @@ class _ActivityHistoryPageState extends ConsumerState<ActivityHistoryPage> {
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
     final state = ref.watch(activityControllerProvider);
+    final dateFormat = ref.watch(dateFormatControllerProvider);
 
     IconData iconFor(ActivityType type) {
       return switch (type) {
@@ -146,7 +148,7 @@ class _ActivityHistoryPageState extends ConsumerState<ActivityHistoryPage> {
                           [
                             labelFor(entry.type),
                             if (qty != 0) qty > 0 ? '+$qty' : '$qty',
-                            DateFormatter.formatDateTime(entry.createdAt),
+                            DateFormatter.formatDateTime(entry.createdAt, dateFormat),
                           ].join(' • '),
                         ),
                       ),

@@ -61,26 +61,44 @@ class ShoppingController extends Notifier<ShoppingState> {
   }
 
   Future<int> addOutOfStockProducts(List<Product> products) async {
-    final existing = state.items
+    final existingNames = state.items
         .map((item) => item.name.trim().toLowerCase())
+        .toSet();
+    final existingProductIds = state.items
+        .map((item) => item.productId)
+        .whereType<int>()
         .toSet();
     var added = 0;
     for (final product in products) {
       if (product.quantity == null || product.quantity! > 0) continue;
+      final productId = product.id;
       final key = product.name.trim().toLowerCase();
-      if (key.isEmpty || existing.contains(key)) continue;
+      if (key.isEmpty) continue;
+      if (productId != null && existingProductIds.contains(productId)) continue;
+      if (existingNames.contains(key)) continue;
       await ref.read(shoppingRepositoryProvider).add(
             ShoppingItem(
               name: product.name,
               quantity: 1,
+              productId: productId,
               isChecked: false,
               createdAt: DateTime.now(),
             ),
           );
-      existing.add(key);
+      existingNames.add(key);
+      if (productId != null) existingProductIds.add(productId);
       added++;
     }
     await load();
     return added;
+  }
+
+  Future<void> markCheckedForProduct(int productId) async {
+    try {
+      await ref
+          .read(shoppingRepositoryProvider)
+          .markCheckedForProduct(productId);
+      await load();
+    } catch (_) {}
   }
 }

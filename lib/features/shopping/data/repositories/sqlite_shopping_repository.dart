@@ -28,6 +28,7 @@ class SqliteShoppingRepository implements ShoppingRepository {
       ShoppingItemModel(
         name: item.name,
         quantity: item.quantity,
+        productId: item.productId,
         isChecked: item.isChecked,
         createdAt: item.createdAt,
       ),
@@ -37,6 +38,11 @@ class SqliteShoppingRepository implements ShoppingRepository {
   @override
   Future<void> toggle(int id, bool isChecked) {
     return _datasource.updateChecked(id, isChecked);
+  }
+
+  @override
+  Future<void> markCheckedForProduct(int productId) {
+    return _datasource.markCheckedForProduct(productId);
   }
 
   @override

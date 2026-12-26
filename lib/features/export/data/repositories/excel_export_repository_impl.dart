@@ -66,9 +66,11 @@ class ExcelExportRepositoryImpl implements ExcelExportRepository {
       TextCellValue('Category ID'),
       TextCellValue('Category'),
       TextCellValue('Expiry Date'),
-      TextCellValue('Purchased Date'),
+      TextCellValue('Manufacture Date'),
       TextCellValue('Status'),
       TextCellValue('Quantity'),
+      TextCellValue('Barcode'),
+      TextCellValue('Location'),
       TextCellValue('Notes'),
     ]);
     for (var i = 0; i < products.length; i++) {
@@ -95,14 +97,16 @@ class ExcelExportRepositoryImpl implements ExcelExportRepository {
         categoryLookup,
         TextCellValue(DateFormatter.formatIsoDate(product.expiryDate)),
         TextCellValue(
-          product.purchaseDate == null
+          product.manufactureDate == null
               ? ''
-              : DateFormatter.formatIsoDate(product.purchaseDate!),
+              : DateFormatter.formatIsoDate(product.manufactureDate!),
         ),
         TextCellValue(_statusLabel(status)),
         product.quantity == null
             ? TextCellValue('')
             : IntCellValue(product.quantity!),
+        TextCellValue(product.barcode ?? ''),
+        TextCellValue(product.location ?? ''),
         TextCellValue(product.notes ?? ''),
       ]);
     }

@@ -5,9 +5,13 @@ class Product {
     required this.batch,
     this.categoryId,
     required this.expiryDate,
-    this.purchaseDate,
+    this.manufactureDate,
     this.quantity,
+    this.location,
+    this.barcode,
+    this.photoPath,
     this.notes,
+    this.notificationsEnabled = true,
     required this.createdAt,
   });
 
@@ -16,8 +20,12 @@ class Product {
   final String batch;
   final String? categoryId;
   final DateTime expiryDate;
-  final DateTime? purchaseDate;
+  final DateTime? manufactureDate;
   final int? quantity;
+  final String? location;
+  final String? barcode;
+  final String? photoPath;
   final String? notes;
+  final bool notificationsEnabled;
   final DateTime createdAt;
 }

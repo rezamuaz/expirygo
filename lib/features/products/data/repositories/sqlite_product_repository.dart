@@ -31,9 +31,13 @@ class SqliteProductRepository implements ProductRepository {
         batch: product.batch,
         categoryId: product.categoryId,
         expiryDate: product.expiryDate,
-        purchaseDate: product.purchaseDate,
+        manufactureDate: product.manufactureDate,
         quantity: product.quantity,
+        location: product.location,
+        barcode: product.barcode,
+        photoPath: product.photoPath,
         notes: product.notes,
+        notificationsEnabled: product.notificationsEnabled,
         createdAt: product.createdAt,
       );
     }

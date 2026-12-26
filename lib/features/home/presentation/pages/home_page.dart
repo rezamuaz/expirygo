@@ -7,6 +7,7 @@ import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'package:expirygo/core/constants/app_constants.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/utils/coach_tour.dart';
+import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/utils/date_formatter.dart';
 import 'package:expirygo/core/widgets/coach_content.dart';
 import 'package:expirygo/core/widgets/language_toggle.dart';
@@ -182,6 +183,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       warningDaysFor: productsController.warningDaysFor,
       secondaryWarningDaysFor: productsController.secondaryWarningDaysFor,
       languageCode: Localizations.localeOf(context).languageCode,
+      dateFormat: ref.read(dateFormatControllerProvider),
     );
   }
 
@@ -229,6 +231,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final l10n = context.l10n;
     final productsState = ref.watch(productsControllerProvider);
     final categoriesState = ref.watch(categoriesControllerProvider);
+    final dateFormat = ref.watch(dateFormatControllerProvider);
     final controller = ref.read(productsControllerProvider.notifier);
     final notificationsState = ref.watch(notificationsControllerProvider);
     final products = productsState.products;
@@ -504,7 +507,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                       ),
                                       subtitle: Text(
                                         '${product.batch} • '
-                                        '${DateFormatter.formatDate(product.expiryDate)}',
+                                        '${DateFormatter.formatDate(product.expiryDate, dateFormat)}',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),

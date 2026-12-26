@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
@@ -5,6 +7,7 @@ import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'package:expirygo/core/constants/app_constants.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/utils/coach_tour.dart';
+import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/utils/date_formatter.dart';
 import 'package:expirygo/core/widgets/coach_content.dart';
 import 'package:expirygo/features/categories/domain/entities/category.dart';
@@ -17,7 +20,7 @@ import 'package:expirygo/features/notifications/presentation/controllers/notific
 import 'package:expirygo/features/products/domain/entities/product.dart';
 import 'package:expirygo/features/products/presentation/controllers/products_controller.dart';
 import 'package:expirygo/features/products/presentation/pages/product_form_page.dart';
-import 'package:expirygo/features/products/presentation/widgets/expiry_status_chip.dart';
+import 'package:expirygo/features/shopping/presentation/controllers/shopping_controller.dart';
 
 enum _ProductSort {
   expirySoonest,
@@ -156,7 +159,9 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
       products: products,
       statusFor: controller.statusFor,
       warningDaysFor: controller.warningDaysFor,
+      secondaryWarningDaysFor: controller.secondaryWarningDaysFor,
       languageCode: Localizations.localeOf(context).languageCode,
+      dateFormat: ref.read(dateFormatControllerProvider),
     );
   }
 
@@ -222,6 +227,19 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
     );
     if (amount == null || amount <= 0 || !mounted) return;
     await ref.read(productsControllerProvider.notifier).restock(product, amount);
+    final productId = product.id;
+    if (productId != null) {
+      await ref
+          .read(shoppingControllerProvider.notifier)
+          .markCheckedForProduct(productId);
+    }
+  }
+
+  Future<void> _toggleNotifications(Product product, bool enabled) async {
+    await ref
+        .read(productsControllerProvider.notifier)
+        .toggleNotifications(product, enabled);
+    if (mounted) await _syncNotifications();
   }
 
   List<Product> _filteredProducts(
@@ -240,7 +258,9 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                   statusFor(product) == _selectedStatus) &&
               (query.isEmpty ||
                   product.name.toLowerCase().contains(query) ||
-                  product.batch.toLowerCase().contains(query)),
+                  product.batch.toLowerCase().contains(query) ||
+                  (product.barcode?.toLowerCase().contains(query) ?? false) ||
+                  (product.location?.toLowerCase().contains(query) ?? false)),
         )
         .toList();
 
@@ -278,6 +298,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
     final l10n = context.l10n;
     final productsState = ref.watch(productsControllerProvider);
     final categoriesState = ref.watch(categoriesControllerProvider);
+    final dateFormat = ref.watch(dateFormatControllerProvider);
     final controller = ref.read(productsControllerProvider.notifier);
     final categoriesById = {
       for (final category in categoriesState.categories) category.id: category,
@@ -613,16 +634,81 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                         const SizedBox(height: AppSpacing.s10),
                     itemBuilder: (context, index) {
                       final product = filteredProducts[index];
-                      final date = DateFormatter.formatDate(product.expiryDate);
                       final category = categoriesById[product.categoryId];
                       final status = controller.statusFor(product);
                       final accentColor = Color(
                         category?.colorValue ?? AppColors.categoryFallbackValue,
                       );
-                      final purchaseDate = product.purchaseDate == null
+                      final purchaseDate = product.manufactureDate == null
                           ? '-'
-                          : DateFormatter.formatDate(product.purchaseDate!);
+                          : DateFormatter.formatDate(
+                              product.manufactureDate!,
+                              dateFormat,
+                            );
                       final quantity = product.quantity?.toString() ?? '-';
+                      final expiryText = DateFormatter.formatDate(
+                        product.expiryDate,
+                        dateFormat,
+                      );
+                      final now = DateTime.now();
+                      final daysLeft = DateTime(
+                        product.expiryDate.year,
+                        product.expiryDate.month,
+                        product.expiryDate.day,
+                      ).difference(DateTime(now.year, now.month, now.day)).inDays;
+                      final showRemaining = status != ExpiryStatus.safe;
+                      final remainingNumber = daysLeft;
+                      final remainingUnit = daysLeft == 0
+                          ? l10n.dueToday
+                          : l10n.remainingDayUnit;
+                      final (statusBg, statusFg) = switch (status) {
+                        ExpiryStatus.expired => (
+                            colorScheme.errorContainer,
+                            colorScheme.onErrorContainer,
+                          ),
+                        ExpiryStatus.expiringSoon => (
+                            colorScheme.tertiaryContainer,
+                            colorScheme.onTertiaryContainer,
+                          ),
+                        ExpiryStatus.safe => (
+                            colorScheme.secondaryContainer,
+                            colorScheme.onSecondaryContainer,
+                          ),
+                      };
+                      final photoPath = product.photoPath;
+                      final hasPhoto =
+                          photoPath != null && photoPath.trim().isNotEmpty;
+                      Widget leadingVisual = CategoryIconBadge(
+                        iconKey: category?.iconKey ?? 'other',
+                        colorValue:
+                            category?.colorValue ??
+                            AppColors.categoryFallbackValue,
+                        size: AppSizes.categoryStatBadge,
+                      );
+                      if (hasPhoto) {
+                        leadingVisual = Container(
+                          width: AppSizes.productPhotoThumbnail,
+                          height: AppSizes.productPhotoThumbnail,
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(AppRadii.md),
+                            border: Border.all(
+                              color: accentColor.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Image.file(
+                            File(photoPath),
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => CategoryIconBadge(
+                              iconKey: category?.iconKey ?? 'other',
+                              colorValue:
+                                  category?.colorValue ??
+                                  AppColors.categoryFallbackValue,
+                              size: AppSizes.categoryStatBadge,
+                            ),
+                          ),
+                        );
+                      }
 
                       return Card(
                         key: index == 0 ? _firstProductKey : null,
@@ -633,180 +719,316 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                         ),
                         child: InkWell(
                           onTap: () => _openForm(product),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              border: Border(
-                                left: BorderSide(
-                                  color: accentColor,
-                                  width: AppSizes.productCardAccentWidth,
-                                ),
-                              ),
-                            ),
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.s14,
-                              AppSpacing.s14,
-                              AppSpacing.s4,
-                              AppSpacing.s14,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    CategoryIconBadge(
-                                      iconKey: category?.iconKey ?? 'other',
-                                      colorValue:
-                                          category?.colorValue ??
-                                          AppColors.categoryFallbackValue,
+                          child: Stack(
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    left: BorderSide(
+                                      color: accentColor,
+                                      width: AppSizes.productCardAccentWidth,
                                     ),
-                                    const SizedBox(width: AppSpacing.s12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            product.name,
-                                            style: theme.textTheme.titleMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          if (category != null) ...[
+                                  ),
+                                ),
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.s10,
+                                  AppSpacing.s10,
+                                  AppSpacing.s10,
+                                  AppSpacing.s8,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        right:
+                                            AppSizes.productCornerWidth +
+                                            AppSpacing.s4,
+                                        bottom: AppSpacing.s4,
+                                      ),
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          minHeight: showRemaining
+                                              ? AppSizes.productCornerHeight +
+                                                  AppSpacing.s16
+                                              : 0,
+                                        ),
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            leadingVisual,
                                             const SizedBox(
-                                              height: AppSpacing.s2,
+                                              width: AppSpacing.s8,
                                             ),
-                                            Text(
-                                              categoryDisplayName(
-                                                l10n,
-                                                category,
-                                              ),
-                                              style: theme.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    color: colorScheme.primary,
-                                                    fontWeight: FontWeight.w600,
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    product.name,
+                                                    style: theme
+                                                        .textTheme
+                                                        .titleMedium
+                                                        ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                        ),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
+                                                  if (category != null) ...[
+                                                    const SizedBox(
+                                                      height: AppSpacing.s2,
+                                                    ),
+                                                    Text(
+                                                      categoryDisplayName(
+                                                        l10n,
+                                                        category,
+                                                      ),
+                                                      style: theme
+                                                          .textTheme
+                                                          .bodySmall
+                                                          ?.copyWith(
+                                                            color:
+                                                                colorScheme
+                                                                    .primary,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                    ),
+                                                  ],
+                                                  if (product
+                                                      .batch
+                                                      .trim()
+                                                      .isNotEmpty) ...[
+                                                    const SizedBox(
+                                                      height: AppSpacing.s2,
+                                                    ),
+                                                    Text(
+                                                      l10n.batchValue(
+                                                        product.batch,
+                                                      ),
+                                                      style: theme
+                                                          .textTheme
+                                                          .labelSmall
+                                                          ?.copyWith(
+                                                            color: colorScheme
+                                                                .onSurfaceVariant,
+                                                          ),
+                                                    ),
+                                                  ],
+                                                  if (product.location !=
+                                                          null &&
+                                                      product.location!
+                                                          .trim()
+                                                          .isNotEmpty) ...[
+                                                    const SizedBox(
+                                                      height: AppSpacing.s2,
+                                                    ),
+                                                    Row(
+                                                      children: [
+                                                        Icon(
+                                                          Icons
+                                                              .location_on_outlined,
+                                                          size: AppSizes
+                                                              .iconSmall,
+                                                          color: colorScheme
+                                                              .onSurfaceVariant,
+                                                        ),
+                                                        const SizedBox(
+                                                          width:
+                                                              AppSpacing.s4,
+                                                        ),
+                                                        Expanded(
+                                                          child: Text(
+                                                            product.location!
+                                                                .trim(),
+                                                            style: theme
+                                                                .textTheme
+                                                                .labelSmall
+                                                                ?.copyWith(
+                                                                  color:
+                                                                      colorScheme
+                                                                          .onSurfaceVariant,
+                                                                ),
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ],
+                                              ),
                                             ),
                                           ],
-                                        ],
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: AppSpacing.s8),
-                                    ExpiryStatusChip(status: status),
-                                    PopupMenuButton<String>(
-                                      padding: EdgeInsets.zero,
-                                      icon: const Icon(Icons.more_vert_rounded),
-                                      onSelected: (value) {
-                                        if (value == 'use') {
-                                          controller.useOne(product);
-                                        } else if (value == 'useUp') {
-                                          controller.markUsedUp(product);
-                                        } else if (value == 'restock') {
-                                          _restock(product);
-                                        } else if (value == 'edit') {
-                                          _openForm(product);
-                                        } else if (value == 'delete') {
-                                          _confirmDelete(product);
-                                        }
-                                      },
-                                      itemBuilder: (context) {
-                                        final items = <PopupMenuEntry<String>>[];
-                                        if (product.quantity != null &&
-                                            product.quantity! > 0) {
-                                          items.add(
-                                            PopupMenuItem(
-                                              value: 'use',
-                                              child: Text(l10n.useOne),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _ProductInfoTile(
+                                            icon:
+                                                Icons.factory_outlined,
+                                            label: l10n
+                                                .manufactureDateDisplayLabel,
+                                            value: purchaseDate,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: _ProductInfoTile(
+                                            icon: Icons.numbers_rounded,
+                                            label: l10n.quantityDisplayLabel,
+                                            value: quantity,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: AppSpacing.s4),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          product.notificationsEnabled
+                                              ? Icons
+                                                  .notifications_active_rounded
+                                              : Icons
+                                                  .notifications_off_outlined,
+                                          size: AppSizes.iconSmall,
+                                          color: product.notificationsEnabled
+                                              ? colorScheme.primary
+                                              : colorScheme.onSurfaceVariant,
+                                        ),
+                                        const SizedBox(width: AppSpacing.s2),
+                                        SizedBox(
+                                          width: AppSizes.notificationSwitchWidth,
+                                          height:
+                                              AppSizes.notificationSwitchHeight,
+                                          child: FittedBox(
+                                            fit: BoxFit.contain,
+                                            child: Switch(
+                                              value:
+                                                  product.notificationsEnabled,
+                                              onChanged: (value) =>
+                                                  _toggleNotifications(
+                                                    product,
+                                                    value,
+                                                  ),
+                                              materialTapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
                                             ),
-                                          );
-                                        }
-                                        if (product.quantity == null ||
-                                            product.quantity! > 0) {
-                                          items.add(
-                                            PopupMenuItem(
-                                              value: 'useUp',
-                                              child: Text(l10n.markUsedUp),
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        PopupMenuButton<String>(
+                                          padding: EdgeInsets.zero,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(
+                                              AppSpacing.s4,
                                             ),
-                                          );
-                                        }
-                                        items.addAll([
-                                          PopupMenuItem(
-                                            value: 'restock',
-                                            child: Text(l10n.restock),
+                                            child: Icon(
+                                              Icons.more_vert_rounded,
+                                              size: AppSizes.iconSmall,
+                                            ),
                                           ),
-                                          const PopupMenuDivider(
-                                            height: AppSpacing.s12,
-                                          ),
-                                          PopupMenuItem(
-                                            value: 'edit',
-                                            child: Text(l10n.edit),
-                                          ),
-                                          const PopupMenuDivider(
-                                            height: AppSpacing.s8,
-                                          ),
-                                          PopupMenuItem(
-                                            value: 'delete',
-                                            child: Text(l10n.delete),
-                                          ),
-                                        ]);
-                                        return items;
-                                      },
+                                          onSelected: (value) {
+                                            if (value == 'use') {
+                                              controller.useOne(product);
+                                            } else if (value == 'useUp') {
+                                              controller.markUsedUp(product);
+                                            } else if (value == 'restock') {
+                                              _restock(product);
+                                            } else if (value == 'edit') {
+                                              _openForm(product);
+                                            } else if (value == 'delete') {
+                                              _confirmDelete(product);
+                                            }
+                                          },
+                                          itemBuilder: (context) {
+                                            final items =
+                                                <PopupMenuEntry<String>>[];
+                                            if (product.quantity != null &&
+                                                product.quantity! > 0) {
+                                              items.add(
+                                                PopupMenuItem(
+                                                  value: 'use',
+                                                  child: Text(l10n.useOne),
+                                                ),
+                                              );
+                                            }
+                                            if (product.quantity == null ||
+                                                product.quantity! > 0) {
+                                              items.add(
+                                                PopupMenuItem(
+                                                  value: 'useUp',
+                                                  child: Text(l10n.markUsedUp),
+                                                ),
+                                              );
+                                            }
+                                            items.addAll([
+                                              PopupMenuItem(
+                                                value: 'restock',
+                                                child: Text(l10n.restock),
+                                              ),
+                                              const PopupMenuDivider(
+                                                height: AppSpacing.s12,
+                                              ),
+                                              PopupMenuItem(
+                                                value: 'edit',
+                                                child: Text(l10n.edit),
+                                              ),
+                                              const PopupMenuDivider(
+                                                height: AppSpacing.s8,
+                                              ),
+                                              PopupMenuItem(
+                                                value: 'delete',
+                                                child: Text(l10n.delete),
+                                              ),
+                                            ]);
+                                            return items;
+                                          },
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                                const Padding(
-                                  padding: EdgeInsets.only(
-                                    top: AppSpacing.s12,
-                                    bottom: AppSpacing.s12,
-                                    right: AppSpacing.s12,
+                              ),
+                              if (showRemaining)
+                                Positioned(
+                                  top: AppSpacing.s8,
+                                  right: AppSpacing.s8,
+                                  child: _ProductCornerBadge(
+                                    number: '$remainingNumber',
+                                    label: remainingUnit,
+                                    background: statusBg,
+                                    foreground: statusFg,
                                   ),
-                                  child: Divider(height: 1),
                                 ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _ProductInfoTile(
-                                        icon: Icons.event_rounded,
-                                        label: l10n.expiryDateLabel,
-                                        value: date,
-                                        valueColor:
-                                            status == ExpiryStatus.expired
-                                            ? colorScheme.error
-                                            : null,
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: _ProductInfoTile(
-                                        icon: Icons.shopping_bag_outlined,
-                                        label: l10n.purchaseDateDisplayLabel,
-                                        value: purchaseDate,
-                                      ),
-                                    ),
-                                  ],
+                              Positioned(
+                                top: showRemaining
+                                    ? AppSpacing.s8 +
+                                        AppSizes.productCornerHeight +
+                                        AppSpacing.s4
+                                    : AppSpacing.s8,
+                                right: AppSpacing.s12,
+                                child: Text(
+                                  expiryText,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: showRemaining
+                                        ? statusFg
+                                        : colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                                const SizedBox(height: AppSpacing.s10),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _ProductInfoTile(
-                                        icon: Icons.inventory_2_outlined,
-                                        label: l10n.batchLabel,
-                                        value: product.batch,
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: _ProductInfoTile(
-                                        icon: Icons.numbers_rounded,
-                                        label: l10n.quantityDisplayLabel,
-                                        value: quantity,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -827,48 +1049,35 @@ class _ProductInfoTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
-    this.valueColor,
   });
 
   final IconData icon;
   final String label;
   final String value;
-  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: AppSizes.statIcon, color: colorScheme.primary),
-        const SizedBox(width: AppSpacing.s8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+    return Tooltip(
+      message: label,
+      child: Row(
+        children: [
+          Icon(icon, size: AppSizes.iconSmall, color: colorScheme.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.s4),
+          Expanded(
+            child: Text(
+              value,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
-              const SizedBox(height: AppSpacing.s2),
-              Text(
-                value,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: valueColor,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -935,6 +1144,70 @@ class _RestockDialogState extends State<_RestockDialog> {
           child: Text(l10n.saveAction),
         ),
       ],
+    );
+  }
+}
+
+class _ProductCornerBadge extends StatelessWidget {
+  const _ProductCornerBadge({
+    required this.number,
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String number;
+  final String label;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: AppSizes.productCornerWidth,
+      height: AppSizes.productCornerHeight,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s6,
+        vertical: AppSpacing.s4,
+      ),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(
+          color: foreground.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              number,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w800,
+                height: 1.0,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

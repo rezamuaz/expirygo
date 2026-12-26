@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:expirygo/core/utils/date_formatter.dart';
 import 'package:expirygo/features/expiry/domain/entities/expiry_status.dart';
 import 'package:expirygo/features/notifications/data/repositories/sqlite_notification_repository.dart';
 import 'package:expirygo/features/notifications/data/services/os_notification_service.dart';
@@ -53,6 +54,7 @@ class NotificationsController extends Notifier<NotificationsState> {
   }) async {
     final items = <NotificationItem>[];
     for (final product in products) {
+      if (!product.notificationsEnabled) continue;
       final productId = product.id;
       if (productId == null) continue;
 
@@ -92,6 +94,7 @@ class NotificationsController extends Notifier<NotificationsState> {
     required int Function(Product product) warningDaysFor,
     int? Function(Product product)? secondaryWarningDaysFor,
     required String languageCode,
+    DateFormatStyle dateFormat = DateFormatStyle.dmy,
   }) async {
     try {
       await ref.read(osNotificationServiceProvider).scheduleForProducts(
@@ -100,6 +103,7 @@ class NotificationsController extends Notifier<NotificationsState> {
             warningDaysFor: warningDaysFor,
             secondaryWarningDaysFor: secondaryWarningDaysFor,
             languageCode: languageCode,
+            dateFormat: dateFormat,
           );
     } catch (_) {}
   }

@@ -78,6 +78,12 @@ class AppSizes {
   static const categoryDropdownIcon = 32.0;
   static const sortDropdownItemHeight = 56.0;
   static const productCardAccentWidth = 5.0;
+  static const productCornerWidth = 72.0;
+  static const productCornerHeight = 52.0;
+  static const notificationSwitchWidth = 52.0;
+  static const notificationSwitchHeight = 30.0;
+  static const productPhotoHeight = 180.0;
+  static const productPhotoThumbnail = 64.0;
   static const heroBadge = 52.0;
   static const heroIcon = 30.0;
   static const distributionBarHeight = 8.0;
@@ -127,6 +133,7 @@ class ConstantKeys {
   static const homeCoachSeenKey = 'home_coach_seen';
   static const themeModeKey = 'theme_mode';
   static const localeKey = 'locale';
+  static const dateFormatKey = 'date_format';
   static const appLockEnabledKey = 'app_lock_fingerprint_enabled';
   static const notificationChannelId = 'expirygo_reminders';
   static const notificationChannelName = 'Expiry reminders';

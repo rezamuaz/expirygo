@@ -51,16 +51,18 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
       TextCellValue('Batch'),
       TextCellValue('Category'),
       TextCellValue('Expiry Date'),
-      TextCellValue('Purchased Date'),
+      TextCellValue('Manufacture Date'),
       TextCellValue('Quantity'),
+      TextCellValue('Barcode'),
+      TextCellValue('Location'),
       TextCellValue('Notes'),
     ]);
 
     final examples = <List<String>>[
-      ['Susu UHT', 'A1', 'Expiry example 7 days', '7', '6'],
-      ['Roti Tawar', 'B1', 'Expiry example 3 days', '3', '1'],
-      ['Sabun Cuci', 'C1', 'Expiry example 60 days', '60', '2'],
-      ['Vitamin C', 'D1', 'Expiry example 30 days', '30', '1'],
+      ['Susu UHT', 'A1', 'Expiry example 7 days', '7', '6', 'Fridge', '8991234567890'],
+      ['Roti Tawar', 'B1', 'Expiry example 3 days', '3', '1', 'Bread box', '8991234567891'],
+      ['Sabun Cuci', 'C1', 'Expiry example 60 days', '60', '2', 'Laundry shelf', '8991234567892'],
+      ['Vitamin C', 'D1', 'Expiry example 30 days', '30', '1', 'Medicine box', '8991234567893'],
     ];
 
     for (var i = 0; i < examples.length; i++) {
@@ -76,6 +78,8 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
         TextCellValue(DateFormatter.formatIsoDate(expiry)),
         TextCellValue(DateFormatter.formatIsoDate(today)),
         IntCellValue(int.parse(example[4])),
+        TextCellValue(example[6]),
+        TextCellValue(example[5]),
         TextCellValue(example[2]),
       ]);
     }
@@ -123,8 +127,10 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
           batch: row.batch,
           categoryId: category.id,
           expiryDate: row.expiryDate,
-          purchaseDate: row.purchaseDate,
+          manufactureDate: row.manufactureDate,
           quantity: row.quantity,
+          barcode: row.barcode,
+          location: row.location,
           notes: row.notes,
           createdAt: DateTime.now(),
         ),
@@ -171,11 +177,15 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
     final categoryIdColumn = findColumn(['Category ID', 'CategoryId']);
     final categoryColumn = findColumn(['Category', 'Category Name']);
     final expiryColumn = findColumn(['Expiry Date', 'Expire Date']);
-    final purchaseColumn = findColumn([
-      'Purchased Date',
+    final manufactureColumn = findColumn([
+      'Manufacture Date',
+      'Manufactured Date',
       'Purchase Date',
+      'Purchased Date',
     ]);
     final quantityColumn = findColumn(['Quantity', 'Qty']);
+    final barcodeColumn = findColumn(['Barcode', 'Barcode / QR', 'QR Code']);
+    final locationColumn = findColumn(['Location', 'Storage Location']);
     final notesColumn = findColumn(['Notes', 'Note']);
 
     if (nameColumn == null || expiryColumn == null) {
@@ -209,8 +219,10 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
       }
 
       final batch = _cellText(cellAt(batchColumn)).trim();
-      final purchaseDate = _parseDateCell(cellAt(purchaseColumn));
+      final manufactureDate = _parseDateCell(cellAt(manufactureColumn));
       final quantity = _parseIntCell(cellAt(quantityColumn));
+      final barcode = _cellText(cellAt(barcodeColumn)).trim();
+      final location = _cellText(cellAt(locationColumn)).trim();
       final notes = _cellText(cellAt(notesColumn)).trim();
 
       parsedRows.add(
@@ -220,8 +232,10 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
           categoryIdText: categoryIdText,
           categoryNameText: categoryNameText,
           expiryDate: expiryDate,
-          purchaseDate: purchaseDate,
+          manufactureDate: manufactureDate,
           quantity: quantity,
+          barcode: barcode.isEmpty ? null : barcode,
+          location: location.isEmpty ? null : location,
           notes: notes.isEmpty ? null : notes,
         ),
       );
@@ -333,8 +347,10 @@ class _ParsedRow {
     required this.categoryIdText,
     required this.categoryNameText,
     required this.expiryDate,
-    required this.purchaseDate,
+    required this.manufactureDate,
     required this.quantity,
+    required this.barcode,
+    required this.location,
     required this.notes,
   });
 
@@ -343,8 +359,10 @@ class _ParsedRow {
   final String categoryIdText;
   final String categoryNameText;
   final DateTime expiryDate;
-  final DateTime? purchaseDate;
+  final DateTime? manufactureDate;
   final int? quantity;
+  final String? barcode;
+  final String? location;
   final String? notes;
 }
 

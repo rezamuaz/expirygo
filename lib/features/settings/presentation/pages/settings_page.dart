@@ -7,6 +7,8 @@ import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/services/app_lock_service.dart';
 import 'package:expirygo/core/services/package_info_service.dart';
 import 'package:expirygo/core/services/in_app_review_service.dart';
+import 'package:expirygo/core/utils/date_format_controller.dart';
+import 'package:expirygo/core/utils/date_formatter.dart';
 import 'package:expirygo/core/widgets/language_toggle.dart';
 import 'package:expirygo/core/theme/theme_controller.dart';
 import 'package:expirygo/features/activity/presentation/pages/activity_history_page.dart';
@@ -128,6 +130,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final authState = ref.watch(authControllerProvider);
     final userEmail = authState.session?.email ?? '-';
     final themeMode = ref.watch(themeControllerProvider);
+    final dateFormatStyle = ref.watch(dateFormatControllerProvider);
     final packageInfo = ref.watch(packageInfoProvider);
 
     return Scaffold(
@@ -230,6 +233,41 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.languageLabel),
               trailing: const LanguageToggle(),
+            ),
+            const SizedBox(height: AppSpacing.s12),
+            Text(
+              l10n.dateFormatLabel,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s10),
+            Wrap(
+              spacing: AppSpacing.s8,
+              runSpacing: AppSpacing.s8,
+              children: [
+                ChoiceChip(
+                  label: Text(l10n.dateFormatDmy),
+                  selected: dateFormatStyle == DateFormatStyle.dmy,
+                  onSelected: (_) => ref
+                      .read(dateFormatControllerProvider.notifier)
+                      .setStyle(DateFormatStyle.dmy),
+                ),
+                ChoiceChip(
+                  label: Text(l10n.dateFormatMdy),
+                  selected: dateFormatStyle == DateFormatStyle.mdy,
+                  onSelected: (_) => ref
+                      .read(dateFormatControllerProvider.notifier)
+                      .setStyle(DateFormatStyle.mdy),
+                ),
+                ChoiceChip(
+                  label: Text(l10n.dateFormatYmd),
+                  selected: dateFormatStyle == DateFormatStyle.ymd,
+                  onSelected: (_) => ref
+                      .read(dateFormatControllerProvider.notifier)
+                      .setStyle(DateFormatStyle.ymd),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.s8),
             SwitchListTile(

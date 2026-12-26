@@ -72,6 +72,22 @@ class NotificationLocalDatasource {
           }
         }
       }
+
+      final expectedKeys = items
+          .map((item) => '${item.productId}:${item.type.name}')
+          .toSet();
+      final existingRows = await tx.getAll(
+        'SELECT id, product_id, notification_type FROM notifications',
+      );
+      for (final row in existingRows) {
+        final key = '${row['product_id']}:${row['notification_type']}';
+        if (!expectedKeys.contains(key)) {
+          await tx.execute(
+            'DELETE FROM notifications WHERE id = ?',
+            [row['id']],
+          );
+        }
+      }
     });
   }
 

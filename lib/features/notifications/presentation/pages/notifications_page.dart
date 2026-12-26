@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
+import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/utils/date_formatter.dart';
 import 'package:expirygo/features/notifications/domain/entities/notification_item.dart';
 import 'package:expirygo/features/notifications/presentation/controllers/notifications_controller.dart';
@@ -31,6 +32,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
     final state = ref.watch(notificationsControllerProvider);
+    final dateFormat = ref.watch(dateFormatControllerProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.notificationsTitle)),
@@ -87,8 +89,10 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               itemBuilder: (context, index) {
                 final notification = state.notifications[index];
                 final expired = notification.type == NotificationType.expired;
-                final date =
-                    DateFormatter.formatDate(notification.expiryDate);
+                final date = DateFormatter.formatDate(
+                  notification.expiryDate,
+                  dateFormat,
+                );
                 final title = expired
                     ? l10n.notificationExpiredTitle
                     : l10n.notificationExpiringTitle;

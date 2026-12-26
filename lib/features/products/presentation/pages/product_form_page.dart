@@ -1,9 +1,16 @@
+import 'dart:io';
+
+import 'package:ai_barcode_scanner/ai_barcode_scanner.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
+import 'package:expirygo/core/services/product_photo_service.dart';
+import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/utils/date_formatter.dart';
 import 'package:expirygo/core/widgets/language_toggle.dart';
 import 'package:expirygo/features/categories/presentation/controllers/categories_controller.dart';
@@ -14,7 +21,7 @@ import 'package:expirygo/features/expiry/domain/usecases/parse_spoken_date.dart'
 import 'package:expirygo/features/products/domain/entities/product.dart';
 import 'package:expirygo/features/products/presentation/controllers/products_controller.dart';
 
-enum _VoiceField { name, expiryDate, purchaseDate }
+enum _VoiceField { name, expiryDate, manufactureDate }
 
 class ProductFormPage extends ConsumerStatefulWidget {
   const ProductFormPage({super.key, this.product});
@@ -32,14 +39,19 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
   late final TextEditingController _batchController;
   late final TextEditingController _quantityController;
   late final TextEditingController _notesController;
+  late final TextEditingController _shelfLifeDaysController;
+  late final TextEditingController _locationController;
+  late final TextEditingController _barcodeController;
 
   String? _categoryId;
   DateTime? _expiryDate;
-  DateTime? _purchaseDate;
+  DateTime? _manufactureDate;
   bool _expiryMissing = false;
   bool _categoryMissing = false;
   bool _saving = false;
   bool _isListening = false;
+  bool _photoBusy = false;
+  String? _photoPath;
   _VoiceField? _voiceField;
   String _lastVoiceText = '';
   String? _saveError;
@@ -58,10 +70,29 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     _quantityController = TextEditingController(
       text: product?.quantity?.toString() ?? '',
     );
+    _locationController = TextEditingController(text: product?.location ?? '');
+    _barcodeController = TextEditingController(text: product?.barcode ?? '');
     _notesController = TextEditingController(text: product?.notes ?? '');
     _categoryId = product?.categoryId;
     _expiryDate = product?.expiryDate;
-    _purchaseDate = product?.purchaseDate;
+    _manufactureDate = product?.manufactureDate;
+    _photoPath = product?.photoPath;
+    final existingManufacture = product?.manufactureDate;
+    final existingExpiry = product?.expiryDate;
+    var existingShelfDays = '';
+    if (existingManufacture != null && existingExpiry != null) {
+      final days = existingExpiry
+          .difference(
+            DateTime(
+              existingManufacture.year,
+              existingManufacture.month,
+              existingManufacture.day,
+            ),
+          )
+          .inDays;
+      if (days > 0) existingShelfDays = '$days';
+    }
+    _shelfLifeDaysController = TextEditingController(text: existingShelfDays);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(categoriesControllerProvider.notifier).load();
@@ -75,6 +106,9 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     _batchController.dispose();
     _quantityController.dispose();
     _notesController.dispose();
+    _shelfLifeDaysController.dispose();
+    _locationController.dispose();
+    _barcodeController.dispose();
     super.dispose();
   }
 
@@ -100,10 +134,14 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
         if (field == _VoiceField.expiryDate) {
           _expiryDate = parsed;
           _expiryMissing = false;
+          _shelfLifeDaysController.clear();
         } else {
-          _purchaseDate = parsed;
+          _manufactureDate = parsed;
         }
       });
+      if (field == _VoiceField.manufactureDate) {
+        _applyShelfLifeToExpiry();
+      }
     }
   }
 
@@ -116,22 +154,26 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     });
 
     if (field == _VoiceField.expiryDate ||
-        field == _VoiceField.purchaseDate) {
+        field == _VoiceField.manufactureDate) {
       final parsed = const ParseSpokenDate().parse(words);
       if (parsed != null) {
         setState(() {
           if (field == _VoiceField.expiryDate) {
             _expiryDate = parsed;
             _expiryMissing = false;
+            _shelfLifeDaysController.clear();
           } else {
-            _purchaseDate = parsed;
+            _manufactureDate = parsed;
           }
         });
+        if (field == _VoiceField.manufactureDate) {
+          _applyShelfLifeToExpiry();
+        }
       } else if (words.trim().isNotEmpty) {
         _showMessage(
           field == _VoiceField.expiryDate
               ? context.l10n.expiryVoiceInvalid
-              : context.l10n.purchaseVoiceInvalid,
+              : context.l10n.manufactureVoiceInvalid,
         );
       }
     }
@@ -212,6 +254,26 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     }
   }
 
+  DateTime? _computedExpiryFromShelfLife() {
+    final manufactureDate = _manufactureDate;
+    final days = int.tryParse(_shelfLifeDaysController.text.trim());
+    if (manufactureDate == null || days == null || days <= 0) return null;
+    return DateTime(
+      manufactureDate.year,
+      manufactureDate.month,
+      manufactureDate.day,
+    ).add(Duration(days: days));
+  }
+
+  void _applyShelfLifeToExpiry() {
+    final computed = _computedExpiryFromShelfLife();
+    if (computed == null) return;
+    setState(() {
+      _expiryDate = computed;
+      _expiryMissing = false;
+    });
+  }
+
   Future<void> _pickExpiryDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -224,21 +286,99 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     setState(() {
       _expiryDate = picked;
       _expiryMissing = false;
+      _shelfLifeDaysController.clear();
     });
   }
 
-  Future<void> _pickPurchaseDate() async {
+  Future<void> _pickManufactureDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _purchaseDate ?? now,
+      initialDate: _manufactureDate ?? now,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
     if (picked == null || !mounted) return;
     setState(() {
-      _purchaseDate = DateTime(picked.year, picked.month, picked.day);
+      _manufactureDate = DateTime(picked.year, picked.month, picked.day);
     });
+    _applyShelfLifeToExpiry();
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    if (_photoBusy || _saving) return;
+    final l10n = context.l10n;
+    setState(() => _photoBusy = true);
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 2048,
+        maxHeight: 2048,
+        imageQuality: 95,
+      );
+      if (picked == null || !mounted) return;
+
+      final cropped = await ImageCropper().cropImage(
+        sourcePath: picked.path,
+        maxWidth: 1080,
+        maxHeight: 1080,
+        compressFormat: ImageCompressFormat.jpg,
+        compressQuality: 72,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: l10n.photoCropTitle,
+            toolbarColor: AppColors.splashStart,
+            toolbarWidgetColor: AppColors.white,
+            activeControlsWidgetColor: AppColors.primary,
+            backgroundColor: AppColors.splashStart,
+            statusBarLight: false,
+            navBarLight: false,
+            lockAspectRatio: false,
+            freeStyleCropEnabled: true,
+            cropStyle: CropStyle.rectangle,
+          ),
+          IOSUiSettings(
+            title: l10n.photoCropTitle,
+            aspectRatioLockEnabled: false,
+            resetAspectRatioEnabled: true,
+            aspectRatioPickerButtonHidden: true,
+          ),
+        ],
+      );
+      if (cropped == null || !mounted) return;
+      setState(() => _photoPath = cropped.path);
+    } catch (_) {
+      if (mounted) _showMessage(context.l10n.photoError);
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
+
+  Future<void> _scanBarcode() async {
+    if (_saving) return;
+    final capture = await showAiBarcodeScanner(context);
+    if (capture == null || !mounted) return;
+    final code = (capture.firstRawValue ?? '').trim();
+    if (code.isEmpty) {
+      _showMessage(context.l10n.barcodeScanFailed);
+      return;
+    }
+    setState(() {
+      _barcodeController.text = code;
+      _barcodeController.selection = TextSelection.collapsed(
+        offset: code.length,
+      );
+    });
+    final products = ref.read(productsControllerProvider).products;
+    for (final product in products) {
+      if (product.id == widget.product?.id) continue;
+      if (product.barcode?.trim() == code) {
+        if (mounted) {
+          _showMessage(context.l10n.barcodeAlreadyUsed(product.name));
+        }
+        break;
+      }
+    }
   }
 
   void _openCategories() {
@@ -263,30 +403,58 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
 
     final existing = widget.product;
     final notes = _notesController.text.trim();
+    final location = _locationController.text.trim();
+    final barcode = _barcodeController.text.trim();
     final quantityText = _quantityController.text.trim();
-    final product = Product(
-      id: existing?.id,
-      name: _nameController.text.trim(),
-      batch: _batchController.text.trim(),
-      categoryId: categoryId,
-      expiryDate: DateTime(expiryDate.year, expiryDate.month, expiryDate.day),
-      purchaseDate: _purchaseDate,
-      quantity: quantityText.isEmpty ? null : int.parse(quantityText),
-      notes: notes.isEmpty ? null : notes,
-      createdAt: existing?.createdAt ?? DateTime.now(),
-    );
-
+    final oldPhotoPath = existing?.photoPath;
+    final selectedPhotoPath = _photoPath;
     final controller = ref.read(productsControllerProvider.notifier);
+    final photoService = ref.read(productPhotoServiceProvider);
     setState(() {
       _saving = true;
       _saveError = null;
     });
 
+    String? newlyPersistedPhoto;
     try {
+      String? finalPhotoPath;
+      if (selectedPhotoPath == null) {
+        finalPhotoPath = null;
+      } else if (selectedPhotoPath == oldPhotoPath) {
+        finalPhotoPath = oldPhotoPath;
+      } else {
+        newlyPersistedPhoto = await photoService.persistPhoto(
+          selectedPhotoPath,
+        );
+        finalPhotoPath = newlyPersistedPhoto;
+      }
+
+      final product = Product(
+        id: existing?.id,
+        name: _nameController.text.trim(),
+        batch: _batchController.text.trim(),
+        categoryId: categoryId,
+        expiryDate: DateTime(expiryDate.year, expiryDate.month, expiryDate.day),
+        manufactureDate: _manufactureDate,
+        quantity: quantityText.isEmpty ? null : int.parse(quantityText),
+        location: location.isEmpty ? null : location,
+        barcode: barcode.isEmpty ? null : barcode,
+        photoPath: finalPhotoPath,
+        notes: notes.isEmpty ? null : notes,
+        notificationsEnabled: existing?.notificationsEnabled ?? true,
+        createdAt: existing?.createdAt ?? DateTime.now(),
+      );
+
       await controller.save(product);
+      if (oldPhotoPath != null && oldPhotoPath != finalPhotoPath) {
+        await photoService.deletePhoto(oldPhotoPath);
+      }
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (error) {
+      if (newlyPersistedPhoto != null) {
+        await photoService.deletePhoto(newlyPersistedPhoto);
+      }
       if (!mounted) return;
       setState(() {
         _saving = false;
@@ -300,6 +468,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
+    final dateFormat = ref.watch(dateFormatControllerProvider);
     final categories = ref.watch(categoriesControllerProvider).categories;
     final selectedCategoryExists =
         categories.any((category) => category.id == _categoryId);
@@ -317,6 +486,63 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.s16),
           children: [
+            Text(
+              l10n.photoLabel,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            if (_photoPath != null) ...[
+              SizedBox(
+                width: double.infinity,
+                height: AppSizes.productPhotoHeight,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  child: Image.file(
+                    File(_photoPath!),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(
+                      color: colorScheme.surfaceContainerHighest,
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s8),
+            ],
+            Wrap(
+              spacing: AppSpacing.s8,
+              runSpacing: AppSpacing.s8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _saving || _photoBusy
+                      ? null
+                      : () => _pickPhoto(ImageSource.gallery),
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: Text(l10n.photoGallery),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _saving || _photoBusy
+                      ? null
+                      : () => _pickPhoto(ImageSource.camera),
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: Text(l10n.photoCamera),
+                ),
+                if (_photoPath != null)
+                  OutlinedButton.icon(
+                    onPressed: _saving || _photoBusy
+                        ? null
+                        : () => setState(() => _photoPath = null),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    label: Text(l10n.photoRemove),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.s16),
             TextFormField(
               controller: _nameController,
               textInputAction: TextInputAction.next,
@@ -359,6 +585,21 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
                 }
                 return null;
               },
+            ),
+            const SizedBox(height: AppSpacing.s16),
+            TextFormField(
+              controller: _barcodeController,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.barcodeLabel,
+                prefixIcon: const Icon(Icons.qr_code_2_rounded),
+                suffixIcon: IconButton(
+                  onPressed: _saving ? null : _scanBarcode,
+                  tooltip: l10n.scanBarcode,
+                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                ),
+                border: const OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: AppSpacing.s16),
             InputDecorator(
@@ -425,6 +666,96 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
               ),
             const SizedBox(height: AppSpacing.s8),
             InkWell(
+              onTap: _saving ? null : _pickManufactureDate,
+              borderRadius: BorderRadius.circular(AppRadii.sm),
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.manufactureDateLabel,
+                  border: const OutlineInputBorder(),
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_manufactureDate != null)
+                        IconButton(
+                          onPressed: _saving
+                              ? null
+                              : () => setState(() {
+                                  _manufactureDate = null;
+                                  _shelfLifeDaysController.clear();
+                                }),
+                          tooltip: l10n.clearDate,
+                          icon: const Icon(Icons.clear_rounded),
+                        ),
+                      IconButton(
+                        onPressed: _saving
+                            ? null
+                            : () => _toggleVoiceInput(_VoiceField.manufactureDate),
+                        tooltip: l10n.manufactureVoiceTooltip,
+                        icon: Icon(
+                          _isListeningTo(_VoiceField.manufactureDate)
+                              ? Icons.stop_circle_outlined
+                              : Icons.mic_rounded,
+                          color: _isListeningTo(_VoiceField.manufactureDate)
+                              ? colorScheme.error
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.factory_outlined, color: colorScheme.primary),
+                    const SizedBox(width: AppSpacing.s12),
+                    Expanded(
+                      child: Text(
+                        _manufactureDate == null
+                            ? l10n.selectManufactureDate
+                            : l10n.manufacturedOn(
+                                DateFormatter.formatDate(
+                                  _manufactureDate!,
+                                  dateFormat,
+                                ),
+                              ),
+                        style: _manufactureDate == null
+                            ? theme.textTheme.bodyLarge?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              )
+                            : theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                    const Icon(Icons.arrow_drop_down_rounded),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s16),
+            TextFormField(
+              controller: _shelfLifeDaysController,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => _applyShelfLifeToExpiry(),
+              decoration: InputDecoration(
+                labelText: l10n.shelfLifeLabel,
+                helperText: l10n.shelfLifeHint,
+                helperMaxLines: 2,
+                border: const OutlineInputBorder(),
+              ),
+              validator: (value) {
+                final text = value?.trim() ?? '';
+                if (text.isEmpty) return null;
+                final days = int.tryParse(text);
+                if (days == null || days <= 0) {
+                  return l10n.shelfLifeInvalid;
+                }
+                if (_manufactureDate == null) {
+                  return l10n.shelfLifeNeedsManufacture;
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.s16),
+            InkWell(
               onTap: _saving ? null : _pickExpiryDate,
               borderRadius: BorderRadius.circular(AppRadii.sm),
               child: InputDecorator(
@@ -455,68 +786,11 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
                       child: Text(
                         _expiryDate == null
                             ? l10n.selectExpiryDate
-                            : DateFormatter.formatDate(_expiryDate!),
-                        style: _expiryDate == null
-                            ? theme.textTheme.bodyLarge?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              )
-                            : theme.textTheme.bodyLarge,
-                      ),
-                    ),
-                    const Icon(Icons.arrow_drop_down_rounded),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s16),
-            InkWell(
-              onTap: _saving ? null : _pickPurchaseDate,
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l10n.purchaseDateLabel,
-                  border: const OutlineInputBorder(),
-                  suffixIcon: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_purchaseDate != null)
-                        IconButton(
-                          onPressed: _saving
-                              ? null
-                              : () => setState(() => _purchaseDate = null),
-                          tooltip: l10n.clearDate,
-                          icon: const Icon(Icons.clear_rounded),
-                        ),
-                      IconButton(
-                        onPressed: _saving
-                            ? null
-                            : () => _toggleVoiceInput(_VoiceField.purchaseDate),
-                        tooltip: l10n.purchaseVoiceTooltip,
-                        icon: Icon(
-                          _isListeningTo(_VoiceField.purchaseDate)
-                              ? Icons.stop_circle_outlined
-                              : Icons.mic_rounded,
-                          color: _isListeningTo(_VoiceField.purchaseDate)
-                              ? colorScheme.error
-                              : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.shopping_bag_outlined,
-                        color: colorScheme.primary),
-                    const SizedBox(width: AppSpacing.s12),
-                    Expanded(
-                      child: Text(
-                        _purchaseDate == null
-                            ? l10n.selectPurchaseDate
-                            : l10n.purchasedOn(
-                                DateFormatter.formatDate(_purchaseDate!),
+                            : DateFormatter.formatDate(
+                                _expiryDate!,
+                                dateFormat,
                               ),
-                        style: _purchaseDate == null
+                        style: _expiryDate == null
                             ? theme.textTheme.bodyLarge?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               )
@@ -546,6 +820,17 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
                 }
                 return null;
               },
+            ),
+            const SizedBox(height: AppSpacing.s16),
+            TextFormField(
+              controller: _locationController,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.locationLabel,
+                hintText: l10n.locationHint,
+                prefixIcon: const Icon(Icons.location_on_outlined),
+                border: const OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: AppSpacing.s16),
             TextFormField(

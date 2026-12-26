@@ -5,6 +5,7 @@ import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'package:expirygo/core/constants/app_constants.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/utils/coach_tour.dart';
+import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/widgets/coach_content.dart';
 import 'package:expirygo/features/categories/domain/constants/default_categories.dart';
 import 'package:expirygo/features/categories/domain/entities/category.dart';
@@ -159,6 +160,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
       warningDaysFor: productsController.warningDaysFor,
       secondaryWarningDaysFor: productsController.secondaryWarningDaysFor,
       languageCode: Localizations.localeOf(context).languageCode,
+      dateFormat: ref.read(dateFormatControllerProvider),
     );
   }
 

@@ -30,6 +30,8 @@ Packages for this project:
 | State management | `flutter_riverpod` (`ProviderScope` + `NotifierProvider`) |
 | Bottom navigation | `persistent_bottom_nav_bar_v2` |
 | Typography | `google_fonts` (`GoogleFonts.inter().fontFamily` in `AppTheme`) |
+| Product photo picker/crop | `image_picker` + `image_cropper` |
+| Barcode / QR scanner | `ai_barcode_scanner` (wraps `mobile_scanner`) |
 | Local search/filter | in-memory filtering in `ProductsPage` |
 | Shopping/share | `share_plus` |
 | Excel import/export | `excel` + `file_picker` + `share_plus` |
@@ -117,7 +119,32 @@ Rules:
 ## Product & expiry domain rules
 
 - `Product` entity fields: `id`, `name`, `batch`, `categoryId`, `expiryDate` (store as ISO date /
-  epoch ms), optional `purchaseDate`, `quantity`, optional `notes`, `createdAt`.
+  epoch ms), optional `manufactureDate`, `quantity`, optional `location`, optional `barcode`, optional `photoPath`, optional `notes`, `createdAt`.
+- **Barcode / QR scanner**: optional `barcode` stored in `products.barcode` (nullable TEXT migration).
+  `ProductFormPage` has a `Barcode / QR (optional)` field with a scanner suffix button using
+  `showAiBarcodeScanner(context)`, fills `capture.firstRawValue`, and shows a localized snackbar
+  if that barcode is already used by another product (duplicate batches still allowed). Product
+  search matches barcode too; Excel export/template/import include a `Barcode` column (import
+  also reads legacy QR aliases), and Google Sheets export is aligned. `ai_barcode_scanner` wraps
+  `mobile_scanner` (camera permission declared by the plugin; iOS `NSCameraUsageDescription`
+  already present for photo capture).
+- **Product photo**: optional `photoPath` stored in `products.photo_path` (nullable TEXT migration).
+  `ProductFormPage` shows photo preview + Gallery/Camera/Remove buttons (`image_picker`), crops
+  with `ImageCropper` free rectangle (`lockAspectRatio: false`, `freeStyleCropEnabled: true`,
+  `CropStyle.rectangle`), JPEG format quality 72 max 1080x1080, with picker limit 2048px.
+  Cropped/cached files are persisted on save via `ProductPhotoService` to app documents
+  `product_photos/product_<micros>.jpg`; old photo is deleted after successful save/replacement
+  and when deleting product; newly persisted file is cleaned up if save fails. Product cards show
+  a 44px rounded thumbnail (fallback category badge), and the form preview is 180px cover.
+  Android manifest registers `com.yalantis.ucrop.UCropActivity` with AppCompat theme; iOS
+  Info.plist has `NSCameraUsageDescription` and `NSPhotoLibraryUsageDescription`.
+- `ProductFormPage` has optional **shelf life (days)** field (`_shelfLifeDaysController`):
+  when manufacture date and positive days are filled, expiry is calculated as
+  `manufactureDate + days` (`_computedExpiryFromShelfLife` / `_applyShelfLifeToExpiry`), on
+  manufacture picker/voice or days change. Manual expiry pick/voice clears shelf life days.
+  Validation requires manufacture date when shelf life is filled; editing prefills shelf days from
+  `expiryDate - manufactureDate` if positive. Manufacture date is shown before shelf life, then
+  expiry date in the form.
 - Categories live in the `categories` table (`id` TEXT PK, `name`, `icon_key`, `color_value`,
   `reminder_days`, `created_at`). Default categories are seeded once (tracked in `app_settings`),
   and users can create custom ones. Default category ids map to localized names via
@@ -137,7 +164,18 @@ Rules:
 - Custom categories can also use any user-typed emoji as the icon (`icon_key` stored as
   `emoji:<emoji>`), rendered as text inside the same badge.
 - `products` table columns: `id`, `name`, `batch`, `category_id`, `expiry_date`,
-  `purchase_date`, `quantity`, `notes`, `created_at`.
+  `manufacture_date`, `quantity`, `location`, `barcode`, `photo_path`, `notes`, `notifications_enabled`, `created_at`.
+  `location` is a nullable TEXT column (migration adds it) editable in `ProductFormPage`, shown
+  with a pin icon under batch on product cards, included in My Products search (name/batch/location),
+  and exported/imported via the `Location` Excel column.
+  Migration renames legacy `purchase_date` data into `manufacture_date`; `ProductModel.fromRow`
+  falls back to `purchase_date` for old rows, and Excel import still accepts legacy
+  `Purchase Date`/`Purchased Date` headers.
+  `notifications_enabled` defaults to 1 (migration adds column), preserved on edit/stock
+  actions/restock, and toggled per product from the My Products card overflow menu
+  (`ProductsController.toggleNotifications`); disabled products are skipped by in-app and OS
+  notification sync, and `NotificationLocalDatasource.syncNotifications` prunes stale rows.
+  Products with disabled notifications show a muted bell icon beside the status chip.
 - Expiry status is derived from the expiry date vs. today:
   - `expired` — expiry date is before today
   - `expiringSoon` — expiry date is within the warning threshold (default e.g. 7 days)
@@ -152,8 +190,10 @@ Rules:
   `product_batch`, `expiry_date`, `is_read`, `created_at`, UNIQUE(product_id, notification_type))
   stores in-app notifications locally — no backend.
 - Home syncs notifications from products that are `expiringSoon`/`expired` (using each
-  category's `reminderDays`) via `NotificationsController.syncFromProducts`; changed product
-  data reopens the item (`is_read = 0`).
+  category's `reminderDays`) and `notificationsEnabled == true` via
+  `NotificationsController.syncFromProducts`; changed product data reopens the item
+  (`is_read = 0`) and notifications for disabled/deleted products are removed by
+  `syncNotifications`.
 - The bell icon on Home shows an unread `Badge`; opening `NotificationsPage` calls
   `markAllAsRead()` and reloads.
 - OS scheduling uses `OsNotificationService` (`flutter_local_notifications` + `timezone` +
@@ -228,12 +268,12 @@ Rules:
 ## Export flow
 
 - Active export/import: `ExcelExportRepositoryImpl` builds an `.xlsx` file via `excel` package
-  with two sheets — **Products** (`Name, Batch, Category ID, Category, Expiry Date, Purchased Date,
-  Status, Quantity, Notes` with VLOOKUP into Categories) and **Categories** (`Category ID,
+  with two sheets — **Products** (`Name, Batch, Category ID, Category, Expiry Date, Manufacture Date,
+  Status, Quantity, Barcode, Location, Notes` with VLOOKUP into Categories) and **Categories** (`Category ID,
   Category Name, Icon Key, Reminder Days, Color`) — saves it in app documents, and `ExportPage`
   shares it with `share_plus`.
 - Import: `ExcelImportRepositoryImpl.createTemplate()` builds a single-sheet **Products** template
-  (`Name, Batch, Category, Expiry Date, Purchased Date, Quantity, Notes`) with sample rows using
+  (`Name, Batch, Category, Expiry Date, Manufacture Date, Quantity, Barcode, Location, Notes`) with sample rows using
   existing categories. `previewProducts(bytes)` parses the sheet and returns `ImportPreview`
   (valid/skipped counts) without saving; `ExportPage` shows a preview dialog before confirming.
   `importProducts(bytes)` parses the Products sheet (or first sheet), matches Category by ID or
@@ -251,10 +291,10 @@ Rules:
 
 ## Voice input
 
-- Product name, expiry date, and purchase date support voice input via `speech_to_text` using
+- Product name, expiry date, and manufacture date support voice input via `speech_to_text` using
   the phone's built-in speech recognition (no bundled AI model). Mic buttons live in those
   fields.
-- Expiry and purchase date speech is parsed by `ParseSpokenDate` (supports `dd/MM/yyyy`, ISO,
+- Expiry and manufacture date speech is parsed by `ParseSpokenDate` (supports `dd/MM/yyyy`, ISO,
   `20 Desember 2026`, `December 20 2026`, and relative `today`/`hari ini`); show a localized
   error if parsing fails.
 - Android requires `RECORD_AUDIO`/`INTERNET` permissions and the
@@ -334,6 +374,14 @@ Rules:
   `FEEDBACK_FORM_URL_EN=...` or the constant defaults. Until replaced (contains
   `REPLACE_WITH_YOUR`) the page shows a localized "not configured" snackbar. Android manifest
   queries include the https VIEW intent so external browsing resolves.
+- **Date format**: `DateFormatStyle` (`DateFormatter` in `core/utils/date_formatter.dart`:
+  `ymd` = `yyyy/MM/dd`, `mdy` = `MM/dd/yyyy`, `dmy` = `dd/MM/yyyy`) is persisted under
+  `date_format` via `DateFormatController` (`core/utils/date_format_controller.dart`), loaded in
+  `ExpiryGoApp.initState`, chosen with ChoiceChips in Settings, and read with
+  `ref.watch(dateFormatControllerProvider)` wherever dates are shown (Home upcoming list,
+  Products card, ProductForm, Notifications, Activity history, OS notification bodies via
+  `syncOsNotifications(dateFormat: ...)`). Excel export/template keep ISO dates via
+  `DateFormatter.formatIsoDate`.
 - **Settings tab**: `SettingsPage` holds account card + logout, theme `SegmentedButton`, language
   `LanguageToggle`, fingerprint lock switch, links to Categories, Excel Export & Import, Activity history, and
   Rate app + version footer. Home no longer contains the account card/logout, Rate app button, or
@@ -346,10 +394,14 @@ Rules:
 - **Activity history**: `activity_log` table (`type`, `product_name`, `quantity_change`,
   `created_at`) + `ActivityController` + `ActivityHistoryPage` (newest first, clear with confirm).
   `ActivityType`: added, updated, deleted, used, restocked, imported.
-- **Shopping list**: `shopping_items` table (`name`, `quantity`, `is_checked`, `created_at`) +
-  `ShoppingController` + `ShoppingPage` (tab). Manual add dialog, checklist toggle/delete, "Add
-  out-of-stock products" pulls products with `quantity <= 0` (dedup by lowercased name), share as
-  text via `share_plus`.
+- **Shopping list**: `shopping_items` table (`name`, `quantity`, `product_id`, `is_checked`,
+  `created_at`; migration adds `product_id`) + `ShoppingController` + `ShoppingPage` (tab). Manual
+  add dialog (unlinked), checklist toggle/delete, "Add out-of-stock products" pulls products with
+  `quantity <= 0` and stores their `product.id` (dedup by product id/name), linked items show
+  "Linked to product" and a restock icon that opens a quantity dialog, calls
+  `ProductsController.restock`, marks the shopping item checked and shows a snackbar.
+  Restocking a product from My Products calls `ShoppingController.markCheckedForProduct` so all
+  linked shopping items for that product are auto-checked. Share as text via `share_plus`.
 - **Second reminder milestone**: `CategoryFormPage` and the category reminder dialog accept an
   optional second reminder days value (`secondaryReminderDays`); validation rejects non-positive
   values or values equal to the primary threshold. Stored in `categories.reminder_days_secondary`.

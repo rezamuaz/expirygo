@@ -97,8 +97,6 @@
   "voiceInputError": "Voice input failed. Please try again.",
   "expiryVoiceTooltip": "Input expiry date with voice",
   "expiryVoiceInvalid": "Could not understand the date. Try saying e.g. 20 December 2026 or today.",
-  "purchaseVoiceTooltip": "Input purchase date with voice",
-  "purchaseVoiceInvalid": "Could not understand the date. Try saying e.g. 20 December 2026 or today.",
   "expiryDateLabel": "Expiry date",
   "expiryDateRequired": "Expiry date is required",
   "selectExpiryDate": "Select expiry date",
@@ -195,16 +193,6 @@
   "noCategoriesTitle": "No categories yet",
   "noCategoriesSubtitle": "Create a category to organize your products.",
   "addCategory": "Add category",
-  "purchaseDateLabel": "Purchase date (optional)",
-  "selectPurchaseDate": "Select purchase date",
-  "purchasedOn": "Purchased {date}",
-  "@purchasedOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "clearDate": "Clear date",
   "categoryFood": "Food",
   "categoryDrink": "Drinks",
@@ -261,7 +249,6 @@
   "sortCategory": "Category name",
   "noFilteredProductsTitle": "No products match this filter",
   "noFilteredProductsSubtitle": "Try another category or change the sort.",
-  "purchaseDateDisplayLabel": "Purchase date",
   "quantityDisplayLabel": "Quantity",
   "categoryStatsTitle": "By category",
   "categoryProductCount": "{count, plural, =1{1 product} other{{count} products}}",
@@ -304,7 +291,7 @@
     }
   },
   "onboardingTitle1": "Keep every product fresh",
-  "onboardingBody1": "Save products with batch, quantity, purchase date, and expiry date. One product name can have multiple batches.",
+  "onboardingBody1": "Save products with batch, quantity, manufacture date, and expiry date. One product name can have multiple batches.",
   "onboardingTitle2": "Reminders that fit each category",
   "onboardingBody2": "Every category has its own reminder days. You can also fill product names and dates by voice.",
   "onboardingTitle3": "Export and import with Excel",
@@ -366,7 +353,7 @@
   "appLockTitle": "Fingerprint lock",
   "appLockSubtitle": "Require fingerprint when opening the app",
   "unlock": "Unlock",
-  "searchProductsHint": "Search product name or batch",
+  "searchProductsHint": "Search product name, batch, barcode, or location",
   "statusFilterLabel": "Status",
   "allStatuses": "All",
   "clearSearch": "Clear search",
@@ -440,5 +427,59 @@
   "feedbackTitle": "Send feedback",
   "feedbackSubtitle": "Opens Google Form in your browser",
   "feedbackFormNotConfigured": "Feedback form link is not configured yet.",
-  "feedbackOpenFailed": "Couldn't open the feedback form."
+  "feedbackOpenFailed": "Couldn't open the feedback form.",
+  "shoppingLinkedProduct": "Linked to product",
+  "productRestockedMessage": "{name} restocked",
+  "@productRestockedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disableNotifications": "Turn off notifications",
+  "enableNotifications": "Turn on notifications",
+  "notificationsDisabled": "Notifications off for this product",
+  "dueToday": "Due today",
+  "remainingDayUnit": "days",
+  "dateFormatLabel": "Date format",
+  "dateFormatYmd": "yyyy/MM/dd",
+  "dateFormatMdy": "MM/dd/yyyy",
+  "dateFormatDmy": "dd/MM/yyyy",
+  "manufactureVoiceTooltip": "Input manufacture date with voice",
+  "manufactureVoiceInvalid": "Could not understand the date. Try saying e.g. 20 December 2026 or today.",
+  "manufactureDateLabel": "Manufacture date (optional)",
+  "selectManufactureDate": "Select manufacture date",
+  "manufacturedOn": "Manufactured {date}",
+  "@manufacturedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "manufactureDateDisplayLabel": "Manufacture date",
+  "shelfLifeLabel": "Shelf life (days, optional)",
+  "shelfLifeHint": "Fill to calculate expiry date automatically from manufacture date.",
+  "shelfLifeInvalid": "Enter a valid number of days",
+  "shelfLifeNeedsManufacture": "Select manufacture date first",
+  "locationLabel": "Location (optional)",
+  "locationHint": "e.g. Fridge, shelf A",
+  "photoLabel": "Product photo (optional)",
+  "photoGallery": "Gallery",
+  "photoCamera": "Camera",
+  "photoRemove": "Remove photo",
+  "photoCropTitle": "Crop photo",
+  "photoError": "Could not process the photo",
+  "barcodeLabel": "Barcode / QR (optional)",
+  "scanBarcode": "Scan barcode / QR",
+  "barcodeScanFailed": "Failed to read the barcode",
+  "barcodeAlreadyUsed": "Barcode is already used by {name}",
+  "@barcodeAlreadyUsed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

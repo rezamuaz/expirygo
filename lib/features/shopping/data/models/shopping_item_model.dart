@@ -5,6 +5,7 @@ class ShoppingItemModel {
     this.id,
     required this.name,
     this.quantity,
+    this.productId,
     required this.isChecked,
     required this.createdAt,
   });
@@ -12,6 +13,7 @@ class ShoppingItemModel {
   final int? id;
   final String name;
   final int? quantity;
+  final int? productId;
   final bool isChecked;
   final DateTime createdAt;
 
@@ -20,6 +22,7 @@ class ShoppingItemModel {
       id: row['id'] as int?,
       name: row['name'] as String,
       quantity: row['quantity'] as int?,
+      productId: row['product_id'] as int?,
       isChecked: (row['is_checked'] as int? ?? 0) == 1,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
     );
@@ -30,6 +33,7 @@ class ShoppingItemModel {
       id: id,
       name: name,
       quantity: quantity,
+      productId: productId,
       isChecked: isChecked,
       createdAt: createdAt,
     );

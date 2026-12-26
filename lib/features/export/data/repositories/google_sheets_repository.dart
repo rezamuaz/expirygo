@@ -107,9 +107,11 @@ class GoogleSheetsRepository implements SpreadsheetRepository {
           'Category ID',
           'Category',
           'Expiry Date',
-          'Purchased Date',
+          'Manufacture Date',
           'Status',
           'Quantity',
+          'Barcode',
+          'Location',
           'Notes',
         ],
         ...products.asMap().entries.map((entry) {
@@ -133,11 +135,13 @@ class GoogleSheetsRepository implements SpreadsheetRepository {
             categoryId,
             categoryLookup,
             DateFormatter.formatIsoDate(product.expiryDate),
-            product.purchaseDate == null
+            product.manufactureDate == null
                 ? ''
-                : DateFormatter.formatIsoDate(product.purchaseDate!),
+                : DateFormatter.formatIsoDate(product.manufactureDate!),
             _statusLabel(status),
             product.quantity,
+            product.barcode ?? '',
+            product.location ?? '',
             product.notes ?? '',
           ];
         }),

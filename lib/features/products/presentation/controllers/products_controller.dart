@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/services/product_photo_service.dart';
 import 'package:expirygo/features/activity/data/repositories/sqlite_activity_repository.dart';
 import 'package:expirygo/features/activity/domain/entities/activity_entry.dart';
 import 'package:expirygo/features/categories/presentation/controllers/categories_controller.dart';
@@ -85,6 +86,7 @@ class ProductsController extends Notifier<ProductsState> {
     final id = product.id;
     if (id == null) return;
     await ref.read(productRepositoryProvider).delete(id);
+    await ref.read(productPhotoServiceProvider).deletePhoto(product.photoPath);
     await _record(
       ActivityType.deleted,
       product.name,
@@ -121,6 +123,14 @@ class ProductsController extends Notifier<ProductsState> {
     await load();
   }
 
+  Future<void> toggleNotifications(Product product, bool enabled) async {
+    if (product.id == null) return;
+    await ref
+        .read(productRepositoryProvider)
+        .save(_copyWithNotifications(product, enabled));
+    await load();
+  }
+
   Future<void> _record(
     ActivityType type,
     String productName,
@@ -145,9 +155,31 @@ class ProductsController extends Notifier<ProductsState> {
       batch: product.batch,
       categoryId: product.categoryId,
       expiryDate: product.expiryDate,
-      purchaseDate: product.purchaseDate,
+      manufactureDate: product.manufactureDate,
       quantity: quantity,
+      location: product.location,
+      barcode: product.barcode,
+      photoPath: product.photoPath,
       notes: product.notes,
+      notificationsEnabled: product.notificationsEnabled,
+      createdAt: product.createdAt,
+    );
+  }
+
+  Product _copyWithNotifications(Product product, bool enabled) {
+    return Product(
+      id: product.id,
+      name: product.name,
+      batch: product.batch,
+      categoryId: product.categoryId,
+      expiryDate: product.expiryDate,
+      manufactureDate: product.manufactureDate,
+      quantity: product.quantity,
+      location: product.location,
+      barcode: product.barcode,
+      photoPath: product.photoPath,
+      notes: product.notes,
+      notificationsEnabled: enabled,
       createdAt: product.createdAt,
     );
   }

@@ -51,6 +51,7 @@ class OsNotificationService {
     required int Function(Product product) warningDaysFor,
     int? Function(Product product)? secondaryWarningDaysFor,
     required String languageCode,
+    DateFormatStyle dateFormat = DateFormatStyle.dmy,
   }) async {
     await _initialize();
     await _plugin.cancelAllPendingNotifications();
@@ -59,6 +60,7 @@ class OsNotificationService {
     final indonesian = languageCode == 'id';
 
     for (final product in products) {
+      if (!product.notificationsEnabled) continue;
       final productId = product.id;
       if (productId == null) continue;
 
@@ -71,7 +73,10 @@ class OsNotificationService {
         product.expiryDate.month,
         product.expiryDate.day,
       );
-      final dateText = DateFormatter.formatDate(product.expiryDate);
+      final dateText = DateFormatter.formatDate(
+        product.expiryDate,
+        dateFormat,
+      );
 
       Future<void> schedule({
         required int id,

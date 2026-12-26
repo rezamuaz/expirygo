@@ -33,11 +33,13 @@ class ShoppingLocalDatasource {
     final database = await _open();
     await database.writeTransaction((tx) async {
       await tx.execute(
-        'INSERT INTO shopping_items (name, quantity, is_checked, created_at) '
-        'VALUES (?, ?, ?, ?)',
+        'INSERT INTO shopping_items '
+        '(name, quantity, product_id, is_checked, created_at) '
+        'VALUES (?, ?, ?, ?, ?)',
         [
           item.name,
           item.quantity,
+          item.productId,
           item.isChecked ? 1 : 0,
           item.createdAt.millisecondsSinceEpoch,
         ],
@@ -51,6 +53,16 @@ class ShoppingLocalDatasource {
       await tx.execute(
         'UPDATE shopping_items SET is_checked = ? WHERE id = ?',
         [isChecked ? 1 : 0, id],
+      );
+    });
+  }
+
+  Future<void> markCheckedForProduct(int productId) async {
+    final database = await _open();
+    await database.writeTransaction((tx) async {
+      await tx.execute(
+        'UPDATE shopping_items SET is_checked = 1 WHERE product_id = ?',
+        [productId],
       );
     });
   }

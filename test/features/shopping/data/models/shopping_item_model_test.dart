@@ -9,6 +9,7 @@ void main() {
       'id': 3,
       'name': 'Telur',
       'quantity': 2,
+      'product_id': 11,
       'is_checked': 1,
       'created_at': createdAt.millisecondsSinceEpoch,
     });
@@ -16,6 +17,7 @@ void main() {
     expect(model.id, 3);
     expect(model.name, 'Telur');
     expect(model.quantity, 2);
+    expect(model.productId, 11);
     expect(model.isChecked, isTrue);
     expect(model.createdAt, createdAt);
 
@@ -23,6 +25,7 @@ void main() {
     expect(entity.name, 'Telur');
     expect(entity.isChecked, isTrue);
     expect(entity.quantity, 2);
+    expect(entity.productId, 11);
   });
 
   test('null quantity and unchecked default are preserved', () {

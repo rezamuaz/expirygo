@@ -208,13 +208,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Tanggal tidak dikenali. Coba ucapkan misalnya 20 Desember 2026 atau hari ini.';
 
   @override
-  String get purchaseVoiceTooltip => 'Input tanggal pembelian dengan suara';
-
-  @override
-  String get purchaseVoiceInvalid =>
-      'Tanggal tidak dikenali. Coba ucapkan misalnya 20 Desember 2026 atau hari ini.';
-
-  @override
   String get expiryDateLabel => 'Tanggal kedaluwarsa';
 
   @override
@@ -419,17 +412,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get addCategory => 'Tambah kategori';
 
   @override
-  String get purchaseDateLabel => 'Tanggal pembelian (opsional)';
-
-  @override
-  String get selectPurchaseDate => 'Pilih tanggal pembelian';
-
-  @override
-  String purchasedOn(String date) {
-    return 'Dibeli $date';
-  }
-
-  @override
   String get clearDate => 'Hapus tanggal';
 
   @override
@@ -526,9 +508,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Coba kategori lain atau ubah urutan.';
 
   @override
-  String get purchaseDateDisplayLabel => 'Tanggal pembelian';
-
-  @override
   String get quantityDisplayLabel => 'Jumlah';
 
   @override
@@ -604,7 +583,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingBody1 =>
-      'Simpan produk dengan batch, jumlah, tanggal pembelian, dan tanggal kedaluwarsa. Satu nama produk bisa punya beberapa batch.';
+      'Simpan produk dengan batch, jumlah, tanggal produksi, dan tanggal kedaluwarsa. Satu nama produk bisa punya beberapa batch.';
 
   @override
   String get onboardingTitle2 => 'Pengingat sesuai kategori';
@@ -786,7 +765,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get unlock => 'Buka kunci';
 
   @override
-  String get searchProductsHint => 'Cari nama produk atau batch';
+  String get searchProductsHint =>
+      'Cari nama produk, batch, barcode, atau lokasi';
 
   @override
   String get statusFilterLabel => 'Status';
@@ -946,4 +926,112 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get feedbackOpenFailed => 'Tidak dapat membuka form masukan.';
+
+  @override
+  String get shoppingLinkedProduct => 'Terhubung ke produk';
+
+  @override
+  String productRestockedMessage(String name) {
+    return '$name sudah direstok';
+  }
+
+  @override
+  String get disableNotifications => 'Matikan notifikasi';
+
+  @override
+  String get enableNotifications => 'Aktifkan notifikasi';
+
+  @override
+  String get notificationsDisabled => 'Notifikasi mati untuk produk ini';
+
+  @override
+  String get dueToday => 'Hari ini';
+
+  @override
+  String get remainingDayUnit => 'hari';
+
+  @override
+  String get dateFormatLabel => 'Format tanggal';
+
+  @override
+  String get dateFormatYmd => 'yyyy/MM/dd';
+
+  @override
+  String get dateFormatMdy => 'MM/dd/yyyy';
+
+  @override
+  String get dateFormatDmy => 'dd/MM/yyyy';
+
+  @override
+  String get manufactureVoiceTooltip => 'Input tanggal produksi dengan suara';
+
+  @override
+  String get manufactureVoiceInvalid =>
+      'Tanggal tidak dikenali. Coba ucapkan misalnya 20 Desember 2026 atau hari ini.';
+
+  @override
+  String get manufactureDateLabel => 'Tanggal produksi (opsional)';
+
+  @override
+  String get selectManufactureDate => 'Pilih tanggal produksi';
+
+  @override
+  String manufacturedOn(String date) {
+    return 'Diproduksi $date';
+  }
+
+  @override
+  String get manufactureDateDisplayLabel => 'Tanggal produksi';
+
+  @override
+  String get shelfLifeLabel => 'Masa simpan (hari, opsional)';
+
+  @override
+  String get shelfLifeHint =>
+      'Isi untuk menghitung tanggal kedaluwarsa otomatis dari tanggal produksi.';
+
+  @override
+  String get shelfLifeInvalid => 'Masukkan jumlah hari yang valid';
+
+  @override
+  String get shelfLifeNeedsManufacture =>
+      'Pilih tanggal produksi terlebih dahulu';
+
+  @override
+  String get locationLabel => 'Lokasi (opsional)';
+
+  @override
+  String get locationHint => 'mis. Kulkas, rak A';
+
+  @override
+  String get photoLabel => 'Foto produk (opsional)';
+
+  @override
+  String get photoGallery => 'Galeri';
+
+  @override
+  String get photoCamera => 'Kamera';
+
+  @override
+  String get photoRemove => 'Hapus foto';
+
+  @override
+  String get photoCropTitle => 'Potong foto';
+
+  @override
+  String get photoError => 'Gagal memproses foto';
+
+  @override
+  String get barcodeLabel => 'Barcode / QR (opsional)';
+
+  @override
+  String get scanBarcode => 'Scan barcode / QR';
+
+  @override
+  String get barcodeScanFailed => 'Gagal membaca barcode';
+
+  @override
+  String barcodeAlreadyUsed(String name) {
+    return 'Barcode sudah dipakai oleh $name';
+  }
 }
