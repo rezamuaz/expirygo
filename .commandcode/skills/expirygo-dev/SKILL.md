@@ -29,6 +29,7 @@ Packages for this project:
 | Sheets/Drive access | `googleapis` (`sheets_v4`, `drive_v3`) |
 | State management | `flutter_riverpod` (`ProviderScope` + `NotifierProvider`) |
 | Bottom navigation | `persistent_bottom_nav_bar_v2` |
+| Typography | `google_fonts` (`GoogleFonts.inter().fontFamily` in `AppTheme`) |
 | Local search/filter | in-memory filtering in `ProductsPage` |
 | Shopping/share | `share_plus` |
 | Excel import/export | `excel` + `file_picker` + `share_plus` |

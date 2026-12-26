@@ -736,9 +736,15 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                                             value: 'restock',
                                             child: Text(l10n.restock),
                                           ),
+                                          const PopupMenuDivider(
+                                            height: AppSpacing.s12,
+                                          ),
                                           PopupMenuItem(
                                             value: 'edit',
                                             child: Text(l10n.edit),
+                                          ),
+                                          const PopupMenuDivider(
+                                            height: AppSpacing.s8,
                                           ),
                                           PopupMenuItem(
                                             value: 'delete',

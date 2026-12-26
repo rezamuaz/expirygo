@@ -23,7 +23,7 @@ is about to expire.
 - Send feedback from Settings opens a Google Form in the system browser via `url_launcher`, choosing the Indonesian or English form based on the active app language (configure `AppConstants.feedbackFormUrlId`/`feedbackFormUrlEn` or pass `--dart-define=FEEDBACK_FORM_URL_ID=...` and `--dart-define=FEEDBACK_FORM_URL_EN=...`)
 - App version and build number (from `package_info_plus`) shown in the Settings and Login footers
 - Update prompt via `upgrader` on Android/iOS, plus in-app review via `advanced_in_app_review` (Settings Rate app button and after export/import success)
-- Light, dark, and system theme with the choice persisted; theme selector and language selector in Settings
+- Light, dark, and system theme with the choice persisted; theme selector and language selector in Settings; typography uses the Inter font via `google_fonts` (`GoogleFonts.inter().fontFamily`)
 - Localization in English and Indonesian with a language menu (Follow system / English / Bahasa Indonesia) that persists and also controls voice input language (ARB files in `lib/l10n/`)
 - Local email/password accounts in the SQLite `users` table with salted hashed passwords, register page, persistent session, and optional fingerprint app lock via `local_auth` (biometric prompt on next launch)
 - Account card with signed-in email and Logout (confirmation + redirect to login) is on the Settings tab

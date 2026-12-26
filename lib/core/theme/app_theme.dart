@@ -1,3 +1,4 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
@@ -19,6 +20,7 @@ class AppTheme {
     return ThemeData(
       colorScheme: colorScheme,
       brightness: brightness,
+      fontFamily: GoogleFonts.inter().fontFamily,
       scaffoldBackgroundColor: colorScheme.surface,
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
