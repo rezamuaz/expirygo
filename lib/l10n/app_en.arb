@@ -1,0 +1,444 @@
+{
+  "@@locale": "en",
+  "appTitle": "ExpiryGo",
+  "splashTagline": "Track your products before they expire",
+  "welcomeTitle": "Welcome to ExpiryGo",
+  "loginSubtitle": "Sign in to keep your products and expiry reminders in one place.",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "confirmPasswordLabel": "Confirm password",
+  "emailRequired": "Email is required",
+  "emailInvalid": "Enter a valid email",
+  "passwordRequired": "Password is required",
+  "passwordTooShort": "Password must be at least 6 characters",
+  "confirmPasswordRequired": "Please confirm your password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "signInWithEmail": "Sign in with Email",
+  "signingIn": "Signing in...",
+  "createAccountPrompt": "New here? Create an account",
+  "orContinueWith": "or continue with",
+  "continueWithProton": "Continue with Proton",
+  "continueWithGoogle": "Continue with Google",
+  "dataStoredOnDevice": "Your products are stored on this device.",
+  "registerAppBarTitle": "Create Account",
+  "registerTitle": "Create your local account",
+  "registerSubtitle": "Your account is stored only on this device. Passwords are salted and hashed.",
+  "createAccount": "Create account",
+  "creatingAccount": "Creating account...",
+  "homeWelcome": "Welcome back",
+  "homeSubtitle": "Here is a quick look at your saved products.",
+  "statTotal": "Total",
+  "statExpiring": "Expiring",
+  "statExpired": "Expired",
+  "safeCountMessage": "{count, plural, =1{1 product is still safe to use.} other{{count} products are still safe to use.}}",
+  "@safeCountMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickActions": "Quick actions",
+  "myProducts": "My Products",
+  "myProductsSubtitle": "Add, edit, and track your products",
+  "exportSheets": "Export to Google Sheets",
+  "exportSheetsSubtitle": "Create a spreadsheet and share it",
+  "tryAgain": "Try again",
+  "addProduct": "Add product",
+  "noProductsTitle": "No products yet",
+  "noProductsSubtitle": "Add products and their expiry dates to start tracking.",
+  "deleteProductTitle": "Delete product?",
+  "deleteProductConfirm": "Remove \"{name}\" from your list?",
+  "@deleteProductConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "expiresOn": "Expires {date}",
+  "@expiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "expiresOnWithQty": "Expires {date} • Qty {quantity}",
+  "@expiresOnWithQty": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "addProductTitle": "Add Product",
+  "editProductTitle": "Edit Product",
+  "batchLabel": "Batch",
+  "batchRequired": "Batch is required",
+  "batchValue": "Batch {batch}",
+  "@batchValue": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "productNameLabel": "Product name",
+  "nameRequired": "Name is required",
+  "voiceInputTooltip": "Input with voice",
+  "voiceInputUnavailable": "Speech recognition is not available on this device.",
+  "voiceInputError": "Voice input failed. Please try again.",
+  "expiryVoiceTooltip": "Input expiry date with voice",
+  "expiryVoiceInvalid": "Could not understand the date. Try saying e.g. 20 December 2026 or today.",
+  "purchaseVoiceTooltip": "Input purchase date with voice",
+  "purchaseVoiceInvalid": "Could not understand the date. Try saying e.g. 20 December 2026 or today.",
+  "expiryDateLabel": "Expiry date",
+  "expiryDateRequired": "Expiry date is required",
+  "selectExpiryDate": "Select expiry date",
+  "quantityLabel": "Quantity (optional)",
+  "quantityInvalid": "Enter a valid quantity",
+  "notesLabel": "Notes (optional)",
+  "saveProduct": "Save product",
+  "saving": "Saving...",
+  "statusExpired": "Expired",
+  "statusExpiringSoon": "Expiring soon",
+  "statusSafe": "Safe",
+  "exportTitle": "Export to Google Sheets",
+  "exportHeadline": "Share your products as a Google Spreadsheet",
+  "exportCountMessage": "{count, plural, =1{1 product will be exported to a new spreadsheet.} other{{count} products will be exported to a new spreadsheet.}}",
+  "@exportCountMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareEmailLabel": "Share with Google email (optional)",
+  "shareEmailHelper": "The spreadsheet will be shared as editor with this account.",
+  "exporting": "Exporting...",
+  "exportButton": "Export to Google Sheets",
+  "exportNoProducts": "Add at least one product before exporting.",
+  "spreadsheetReady": "Spreadsheet ready",
+  "copyLink": "Copy link",
+  "invalidGoogleEmail": "Enter a valid Google email address.",
+  "linkCopied": "Spreadsheet link copied.",
+  "authErrorCancelled": "Sign in was cancelled.",
+  "authErrorProton": "Proton sign in failed.",
+  "authErrorGoogle": "Google sign in failed.",
+  "authErrorUserNotFound": "No account found for {email}.",
+  "@authErrorUserNotFound": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authErrorInvalidCredentials": "Incorrect password. Please try again.",
+  "authErrorEmailExists": "An account with {email} already exists.",
+  "@authErrorEmailExists": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "genericError": "Something went wrong. Please try again.",
+  "changeLanguage": "Change language",
+  "languageAuto": "Auto",
+  "languageSystem": "Follow system",
+  "languageEnglish": "English",
+  "languageIndonesian": "Bahasa Indonesia",
+  "categoriesTitle": "Categories",
+  "categoriesSubtitle": "Create and manage categories",
+  "categoryLabel": "Category",
+  "selectCategory": "Select category",
+  "categoryRequired": "Category is required",
+  "manageCategories": "Manage categories",
+  "createCategoryTitle": "Create category",
+  "categoryNameLabel": "Category name",
+  "categoryNameRequired": "Category name is required",
+  "categoryNameExists": "Category name already exists",
+  "categoryIconLabel": "Choose icon",
+  "categoryColorLabel": "Choose color",
+  "categoryEmojiLabel": "Or type your own emoji/icon",
+  "categoryEmojiHint": "e.g. 🧴 🖌️ 🚗",
+  "categoryReminderLabel": "Reminder before expiry",
+  "editReminderDaysTitle": "Edit reminder days",
+  "editReminderTooltip": "Edit reminder days",
+  "saveAction": "Save",
+  "categoryReminderCustomLabel": "Custom days",
+  "categoryReminderInvalid": "Enter a valid number of days (min 1)",
+  "reminderDaysValue": "{days} days",
+  "@reminderDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryReminderSummary": "Reminder {days} days before expiry",
+  "@categoryReminderSummary": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "saveCategory": "Save category",
+  "noCategoriesTitle": "No categories yet",
+  "noCategoriesSubtitle": "Create a category to organize your products.",
+  "addCategory": "Add category",
+  "purchaseDateLabel": "Purchase date (optional)",
+  "selectPurchaseDate": "Select purchase date",
+  "purchasedOn": "Purchased {date}",
+  "@purchasedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clearDate": "Clear date",
+  "categoryFood": "Food",
+  "categoryDrink": "Drinks",
+  "categoryKitchen": "Kitchen staples",
+  "categoryFresh": "Fresh produce",
+  "categoryFrozen": "Frozen food",
+  "categoryBaby": "Baby & formula",
+  "categoryHealth": "Medicine & vitamins",
+  "categoryCosmetic": "Cosmetics",
+  "categoryCleaning": "Cleaning supplies",
+  "categoryPet": "Pet supplies",
+  "categoryEgg": "Eggs & dairy",
+  "categoryOther": "Other",
+  "notificationsTitle": "Notifications",
+  "notificationsTooltip": "Notifications",
+  "noNotificationsTitle": "No notifications",
+  "noNotificationsSubtitle": "Reminders from expiring products will appear here.",
+  "notificationExpiringTitle": "Expiring soon",
+  "notificationExpiredTitle": "Expired",
+  "notificationExpiringBody": "{name} (batch {batch}) expires on {date}.",
+  "@notificationExpiringBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "batch": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationExpiredBody": "{name} (batch {batch}) expired on {date}.",
+  "@notificationExpiredBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "batch": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "allCategories": "All categories",
+  "sortByLabel": "Sort by",
+  "sortExpirySoonest": "Expiry date (soonest)",
+  "sortExpiryLatest": "Expiry date (latest)",
+  "sortCreatedNewest": "Created date (newest)",
+  "sortCreatedOldest": "Created date (oldest)",
+  "sortCategory": "Category name",
+  "noFilteredProductsTitle": "No products match this filter",
+  "noFilteredProductsSubtitle": "Try another category or change the sort.",
+  "purchaseDateDisplayLabel": "Purchase date",
+  "quantityDisplayLabel": "Quantity",
+  "categoryStatsTitle": "By category",
+  "categoryProductCount": "{count, plural, =1{1 product} other{{count} products}}",
+  "@categoryProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportExcelTitle": "Export to Excel",
+  "exportExcelHeadline": "Export your products as an Excel file",
+  "exportExcelSubtitle": "Create an Excel file and share it",
+  "excelExportCountMessage": "{count, plural, =1{1 product will be exported to an Excel file.} other{{count} products will be exported to an Excel file.}}",
+  "@excelExportCountMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "excelFileReady": "Excel file ready",
+  "excelShareHint": "Share or save the Excel file using the share sheet.",
+  "shareFile": "Share file",
+  "excelDataTitle": "Excel Export & Import",
+  "excelDataSubtitle": "Export products or import from a template",
+  "importExcelTitle": "Import from Excel",
+  "importExcelHint": "Use the template with example data and existing categories. All data in one Products sheet.",
+  "importExcelButton": "Import Excel",
+  "downloadTemplateButton": "Download template",
+  "importResultMessage": "Imported {imported} products, skipped {skipped} rows.",
+  "@importResultMessage": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTitle1": "Keep every product fresh",
+  "onboardingBody1": "Save products with batch, quantity, purchase date, and expiry date. One product name can have multiple batches.",
+  "onboardingTitle2": "Reminders that fit each category",
+  "onboardingBody2": "Every category has its own reminder days. You can also fill product names and dates by voice.",
+  "onboardingTitle3": "Export and import with Excel",
+  "onboardingBody3": "Export products to an Excel file, share it, or import new products from the template.",
+  "onboardingSkip": "Skip",
+  "onboardingBack": "Back",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get started",
+  "accountSignedInAs": "Signed in as",
+  "logout": "Log out",
+  "logoutConfirmTitle": "Log out?",
+  "logoutConfirmMessage": "You will need to sign in again to access your products on the next launch.",
+  "coachTooltip": "Show tutorial",
+  "coachNotificationsTitle": "Notifications",
+  "coachNotificationsBody": "Reminders for expiring and expired products appear here.",
+  "coachAccountTitle": "Your account",
+  "coachAccountBody": "Your signed-in email is shown here, with a Logout button.",
+  "coachHeroTitle": "Welcome to ExpiryGo",
+  "coachHeroBody": "This is your dashboard header.",
+  "coachStatsTitle": "Product statistics",
+  "coachStatsBody": "Tap Total, Expiring, or Expired cards to see those products.",
+  "coachTapHint": "Tap anywhere to continue",
+  "coachProductsExportTitle": "Export & Import Excel",
+  "coachProductsExportBody": "Open Excel export, template, and import here.",
+  "coachProductsAddTitle": "Add product",
+  "coachProductsAddBody": "Tap here to add a new product with batch and expiry date.",
+  "coachProductsFilterTitle": "Filter and sort",
+  "coachProductsFilterBody": "Filter products by category, or sort by expiry date, created date, or category.",
+  "coachProductsCardTitle": "Product card",
+  "coachProductsCardBody": "Tap the card to edit, or use the menu to edit or delete.",
+  "coachCategoriesAddTitle": "Add category",
+  "coachCategoriesAddBody": "Create a custom category with icon, color, and reminder days.",
+  "coachCategoriesEditTitle": "Edit reminder days",
+  "coachCategoriesEditBody": "Tap a category or its pencil icon to change its reminder days.",
+  "coachExcelExportTitle": "Export to Excel",
+  "coachExcelExportBody": "Create an Excel file with Products and Categories sheets, then share it.",
+  "coachExcelTemplateTitle": "Download template",
+  "coachExcelTemplateBody": "Get a one-sheet Products template with sample rows and existing categories.",
+  "coachExcelImportTitle": "Import from Excel",
+  "coachExcelImportBody": "Pick an .xlsx file to add products from the template or exported file.",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "rateApp": "Rate app",
+  "navHome": "Home",
+  "navProducts": "Products",
+  "navShopping": "Shopping",
+  "navSettings": "Settings",
+  "themeSectionTitle": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageLabel": "Language",
+  "appLockTitle": "Fingerprint lock",
+  "appLockSubtitle": "Require fingerprint when opening the app",
+  "unlock": "Unlock",
+  "searchProductsHint": "Search product name or batch",
+  "statusFilterLabel": "Status",
+  "allStatuses": "All",
+  "clearSearch": "Clear search",
+  "useOne": "Use 1",
+  "markUsedUp": "Mark as used up",
+  "restock": "Restock...",
+  "restockTitle": "Restock product",
+  "restockAmountLabel": "Add quantity",
+  "activityAdded": "Added product",
+  "activityUpdated": "Updated product",
+  "activityDeleted": "Deleted product",
+  "activityUsed": "Used stock",
+  "activityRestocked": "Restocked",
+  "activityImported": "Imported from Excel",
+  "historyTitle": "Activity history",
+  "historyEmptyTitle": "No activity yet",
+  "historyEmptySubtitle": "Product changes will appear here.",
+  "clearHistory": "Clear history",
+  "clearHistoryConfirm": "Clear all activity history?",
+  "shoppingTitle": "Shopping List",
+  "shoppingEmptyTitle": "Shopping list is empty",
+  "shoppingEmptySubtitle": "Add items manually or from out-of-stock products.",
+  "addShoppingItem": "Add item",
+  "shoppingItemNameLabel": "Item name",
+  "shoppingItemNameRequired": "Item name is required",
+  "addLowStockButton": "Add out-of-stock products",
+  "shareShoppingList": "Share list",
+  "shoppingListShareTitle": "Shopping List",
+  "shoppingListEmptyShare": "Shopping list is empty.",
+  "upcomingExpiriesTitle": "Upcoming expiries",
+  "editCategoryTitle": "Edit category",
+  "deleteCategoryTitle": "Delete category?",
+  "reassignCategoryLabel": "Move products to",
+  "noReplacementCategory": "Can't delete the only category.",
+  "importPreviewTitle": "Import preview",
+  "importConfirm": "Import",
+  "lowStockAddedMessage": "{count} items added from out-of-stock products.",
+  "@lowStockAddedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCategoryMessage": "Delete \"{name}\"? Products using this category will be moved to another category.",
+  "@deleteCategoryMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importPreviewMessage": "{valid} products ready to import, {skipped} rows will be skipped.",
+  "@importPreviewMessage": {
+    "placeholders": {
+      "valid": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderNone": "None",
+  "secondaryReminderLabel": "Second reminder (optional)",
+  "secondaryReminderInvalid": "Enter a number of days, or leave empty",
+  "unlockWithFingerprint": "Unlock with fingerprint",
+  "fingerprintReason": "Scan your fingerprint to open ExpiryGo",
+  "fingerprintUnavailable": "Fingerprint is not available or not enrolled on this device",
+  "fingerprintFailed": "Fingerprint not recognized. Try again.",
+  "feedbackTitle": "Send feedback",
+  "feedbackSubtitle": "Opens Google Form in your browser",
+  "feedbackFormNotConfigured": "Feedback form link is not configured yet.",
+  "feedbackOpenFailed": "Couldn't open the feedback form."
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">ExpiryGo</string>
+    <string name="widget_description">Quick add product from your home screen</string>
+    <string name="widget_title">ExpiryGo</string>
+    <string name="widget_subtitle">Track expiring products</string>
+    <string name="widget_quick_add">Quick add product</string>
+</resources>

@@ -1,0 +1,41 @@
+[
+  {
+    "label": "Flutter: Debug",
+    "adapter": "FlutterRun",
+    "request": "launch",
+    "type": "flutter",
+    "program": "lib/main.dart",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reloadOnSave": "changed"
+  },
+  {
+    "label": "Flutter: Run (no debug)",
+    "adapter": "FlutterRun",
+    "request": "launch",
+    "type": "flutter",
+    "program": "lib/main.dart",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "noDebug": true,
+    "reloadOnSave": "changed"
+  },
+  {
+    "label": "Flutter: Profile",
+    "adapter": "FlutterRun",
+    "request": "launch",
+    "type": "flutter",
+    "program": "lib/main.dart",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "toolArgs": [
+      "--profile"
+    ]
+  },
+  {
+    "label": "Flutter: Attach",
+    "adapter": "FlutterRun",
+    "request": "attach",
+    "type": "flutter",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "vmServiceUri": "ws://127.0.0.1:PORT/TOKEN=/ws",
+    "reloadOnSave": "changed"
+  }
+]
