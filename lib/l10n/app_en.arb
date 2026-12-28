@@ -562,5 +562,7 @@
     }
   },
   "exportNoShoppingItems": "No unmarked shopping items to export.",
-  "shoppingListEmptyExport": "No unmarked shopping items to export."
+  "shoppingListEmptyExport": "No unmarked shopping items to export.",
+  "coachProductNotificationTitle": "Product notification",
+  "coachProductNotificationBody": "Tap the bell on a product card to turn its expiry reminder on or off."
 }

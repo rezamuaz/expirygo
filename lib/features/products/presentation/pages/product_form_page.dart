@@ -23,7 +23,7 @@ import 'package:expirygo/features/expiry/domain/usecases/parse_spoken_date.dart'
 import 'package:expirygo/features/products/domain/entities/product.dart';
 import 'package:expirygo/features/products/presentation/controllers/products_controller.dart';
 
-enum _VoiceField { name, expiryDate, manufactureDate }
+enum _VoiceField { name, expiryDate, manufactureDate, location }
 
 class ProductFormPage extends ConsumerStatefulWidget {
   const ProductFormPage({super.key, this.product, this.template});
@@ -71,7 +71,12 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     final product = widget.product;
     final source = product ?? widget.template;
     _nameController = TextEditingController(text: source?.name ?? '');
-    _batchController = TextEditingController(text: product?.batch ?? '');
+    final initialBatch = product?.batch ?? widget.template?.batch ?? '';
+    _batchController = TextEditingController(
+      text: product == null && initialBatch.trim().isEmpty
+          ? AppConstants.defaultBatch
+          : initialBatch,
+    );
     _quantityController = TextEditingController(
       text: source?.quantity?.toString() ?? '',
     );
@@ -133,6 +138,14 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
       _nameController.value = TextEditingValue(
         text: words,
         selection: TextSelection.collapsed(offset: words.length),
+      );
+      return;
+    }
+    if (field == _VoiceField.location) {
+      final location = words.trim();
+      _locationController.value = TextEditingValue(
+        text: location,
+        selection: TextSelection.collapsed(offset: location.length),
       );
       return;
     }
@@ -964,6 +977,20 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
                     labelText: l10n.locationLabel,
                     hintText: l10n.locationHint,
                     prefixIcon: const Icon(Icons.location_on_outlined),
+                    suffixIcon: IconButton(
+                      onPressed: _saving
+                          ? null
+                          : () => _toggleVoiceInput(_VoiceField.location),
+                      tooltip: l10n.voiceInputTooltip,
+                      icon: Icon(
+                        _isListeningTo(_VoiceField.location)
+                            ? Icons.stop_circle_outlined
+                            : Icons.mic_rounded,
+                        color: _isListeningTo(_VoiceField.location)
+                            ? colorScheme.error
+                            : null,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s16),

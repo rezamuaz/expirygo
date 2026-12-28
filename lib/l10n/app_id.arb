@@ -356,5 +356,7 @@
     }
   },
   "exportNoShoppingItems": "Tidak ada item daftar belanja yang belum ditandai untuk diekspor.",
-  "shoppingListEmptyExport": "Tidak ada item daftar belanja yang belum ditandai untuk diekspor."
+  "shoppingListEmptyExport": "Tidak ada item daftar belanja yang belum ditandai untuk diekspor.",
+  "coachProductNotificationTitle": "Notifikasi produk",
+  "coachProductNotificationBody": "Ketuk lonceng pada kartu produk untuk mengaktifkan atau menonaktifkan pengingat kedaluwarsa produk tersebut."
 }

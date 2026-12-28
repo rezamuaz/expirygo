@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ai_barcode_scanner/ai_barcode_scanner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
@@ -47,6 +48,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
   final _fabKey = GlobalKey();
   final _filterKey = GlobalKey();
   final _firstProductKey = GlobalKey();
+  final _firstProductBellKey = GlobalKey();
   final _productsScrollController = ScrollController();
   final _searchController = TextEditingController();
   String? _selectedCategoryId;
@@ -129,6 +131,11 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
       _firstProductKey,
       l10n.coachProductsCardTitle,
       l10n.coachProductsCardBody,
+    );
+    addTarget(
+      _firstProductBellKey,
+      l10n.coachProductNotificationTitle,
+      l10n.coachProductNotificationBody,
     );
 
     showCoachTour(
@@ -336,6 +343,25 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
     );
   }
 
+  Future<void> _scanSearchBarcode() async {
+    final capture = await showAiBarcodeScanner(context);
+    if (capture == null || !mounted) return;
+    final code = (capture.firstRawValue ?? '').trim();
+    if (code.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.barcodeScanFailed)));
+      return;
+    }
+    _searchController.text = code;
+    _searchController.selection = TextSelection.collapsed(offset: code.length);
+    setState(() {
+      _searchQuery = code;
+      _selectedCategoryId = null;
+      _selectedStatus = null;
+    });
+  }
+
   List<Product> _filteredProducts(
     List<Product> products,
     Map<String, Category> categoriesById,
@@ -452,9 +478,16 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                   decoration: InputDecoration(
                     hintText: l10n.searchProductsHint,
                     prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _searchQuery.isEmpty
-                        ? null
-                        : IconButton(
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          onPressed: _scanSearchBarcode,
+                          tooltip: l10n.scanBarcode,
+                          icon: const Icon(Icons.qr_code_scanner_rounded),
+                        ),
+                        if (_searchQuery.isNotEmpty)
+                          IconButton(
                             onPressed: () {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
@@ -462,6 +495,8 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                             tooltip: l10n.clearSearch,
                             icon: const Icon(Icons.clear_rounded),
                           ),
+                      ],
+                    ),
                     isDense: true,
                   ),
                 ),
@@ -1213,6 +1248,9 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                                           ? l10n.disableNotifications
                                           : l10n.enableNotifications,
                                       child: IconButton(
+                                        key: index == 0
+                                            ? _firstProductBellKey
+                                            : null,
                                         onPressed: () => _toggleNotifications(
                                           product,
                                           !product.notificationsEnabled,

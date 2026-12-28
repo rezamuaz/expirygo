@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 class AppConstants {
   static const appName = 'ExpiryGo';
+  static const defaultBatch = '1';
   static const expiryWarningDays = 7;
   static const sessionInactivityDays = 30;
   static const feedbackFormUrlId = String.fromEnvironment(

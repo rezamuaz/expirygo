@@ -2152,6 +2152,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No unmarked shopping items to export.'**
   String get shoppingListEmptyExport;
+
+  /// No description provided for @coachProductNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product notification'**
+  String get coachProductNotificationTitle;
+
+  /// No description provided for @coachProductNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the bell on a product card to turn its expiry reminder on or off.'**
+  String get coachProductNotificationBody;
 }
 
 class _AppLocalizationsDelegate

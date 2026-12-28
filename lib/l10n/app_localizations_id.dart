@@ -1167,4 +1167,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get shoppingListEmptyExport =>
       'Tidak ada item daftar belanja yang belum ditandai untuk diekspor.';
+
+  @override
+  String get coachProductNotificationTitle => 'Notifikasi produk';
+
+  @override
+  String get coachProductNotificationBody =>
+      'Ketuk lonceng pada kartu produk untuk mengaktifkan atau menonaktifkan pengingat kedaluwarsa produk tersebut.';
 }

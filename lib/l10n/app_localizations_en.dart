@@ -1169,4 +1169,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingListEmptyExport => 'No unmarked shopping items to export.';
+
+  @override
+  String get coachProductNotificationTitle => 'Product notification';
+
+  @override
+  String get coachProductNotificationBody =>
+      'Tap the bell on a product card to turn its expiry reminder on or off.';
 }
