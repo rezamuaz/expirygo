@@ -32,9 +32,6 @@ class _FakeAuthRepository implements AuthRepository {
   }) => throw UnimplementedError();
 
   @override
-  Future<AuthSession> signInWithGoogle() => throw UnimplementedError();
-
-  @override
   Future<AuthSession> signInWithProton() => throw UnimplementedError();
 }
 

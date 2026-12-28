@@ -1,0 +1,17 @@
+ExpiryGo helps you keep track of products before they expire. Add items with batch, quantity, location, manufacture date, expiry date, optional photo, and barcode or QR code. One product can have multiple batches with different expiry dates and quantities.
+
+Features:
+- Local expiry reminders and notifications, with a per-product on/off toggle on each card
+- Search by name, batch, location, barcode, or scan a barcode/QR code to find a product
+- Voice input for product name, dates, and location
+- Shopping list with voice entry, restock requests, and purchase check-off
+- Excel export/import for products and Excel export for unmarked shopping items
+- Category illustrations, custom categories, and per-category reminder thresholds
+- Activity history, fingerprint app lock, English/Indonesian localization, date format options
+- Cozy Game and Modern Business theme styles, light/dark/system mode
+- Tablet-friendly responsive layout
+- Android home screen widget for quick adding
+
+All data is stored locally on your device. No account is required and no analytics or tracking is included.
+
+ExpiryGo is free and open source software, licensed under the GNU General Public License v3.0 or later.

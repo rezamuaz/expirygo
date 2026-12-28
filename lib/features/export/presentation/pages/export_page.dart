@@ -7,7 +7,6 @@ import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'package:expirygo/core/constants/app_constants.dart';
 import 'package:expirygo/core/widgets/responsive_content.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
-import 'package:expirygo/core/services/in_app_review_service.dart';
 import 'package:expirygo/core/utils/coach_tour.dart';
 import 'package:expirygo/core/widgets/coach_content.dart';
 import 'package:expirygo/features/categories/presentation/controllers/categories_controller.dart';
@@ -118,7 +117,6 @@ class _ExportPageState extends ConsumerState<ExportPage> {
     if (result?.filePath != null) {
       await _shareResult(result!);
     }
-    await requestInAppReview(ref);
   }
 
   Future<void> _exportShoppingList() async {
@@ -136,7 +134,6 @@ class _ExportPageState extends ConsumerState<ExportPage> {
     if (result?.filePath != null) {
       await _shareResult(result!);
     }
-    await requestInAppReview(ref);
   }
 
   Future<void> _createTemplate() async {
@@ -199,8 +196,7 @@ class _ExportPageState extends ConsumerState<ExportPage> {
           ),
         ),
       );
-      await requestInAppReview(ref);
-    }
+      }
   }
 
   Future<void> _shareResult(ExportResult result) async {

@@ -1,0 +1,5 @@
+Initial F-Droid release.
+- Product, batch, expiry tracking, reminders, barcode/QR search, voice input
+- Shopping list, restock approval, Excel export/import
+- Cozy Game and Modern Business themes, tablet layout
+- Fully offline local storage with no tracking

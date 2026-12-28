@@ -726,7 +726,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get rateApp => 'Beri rating';
+  String get rateApp => 'Beri rating di F-Droid';
 
   @override
   String get navHome => 'Beranda';

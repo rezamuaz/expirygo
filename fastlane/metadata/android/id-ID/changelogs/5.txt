@@ -1,0 +1,5 @@
+Rilis awal F-Droid.
+- Lacak produk, batch, kedaluwarsa, pengingat, pencarian barcode/QR, input suara
+- Daftar belanja, persetujuan restok, ekspor/impor Excel
+- Tema Cozy Game dan Modern Business, tata letak tablet
+- Penyimpanan lokal sepenuhnya tanpa pelacakan

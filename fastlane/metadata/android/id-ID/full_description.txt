@@ -1,0 +1,17 @@
+ExpiryGo membantu Anda memantau produk sebelum kedaluwarsa. Tambahkan barang dengan batch, jumlah, lokasi, tanggal produksi, tanggal kedaluwarsa, foto opsional, serta barcode atau kode QR. Satu produk dapat memiliki beberapa batch dengan tanggal kedaluwarsa dan jumlah berbeda.
+
+Fitur:
+- Pengingat dan notifikasi kedaluwarsa lokal, dengan tombol aktif/nonaktif per produk di kartu
+- Pencarian berdasarkan nama, batch, lokasi, barcode, atau scan barcode/kode QR
+- Input suara untuk nama produk, tanggal, dan lokasi
+- Daftar belanja dengan input suara, permintaan restok, dan tanda sudah dibeli
+- Ekspor/impor Excel untuk produk dan ekspor Excel untuk daftar belanja yang belum ditandai
+- Ilustrasi kategori, kategori kustom, dan ambang hari pengingat per kategori
+- Riwayat aktivitas, kunci aplikasi sidik jari, bahasa Indonesia/Inggris, opsi format tanggal
+- Gaya tema Cozy Game dan Modern Business, mode terang/gelap/sistem
+- Tata letak responsif untuk tablet
+- Widget layar utama Android untuk menambah produk cepat
+
+Semua data disimpan secara lokal di perangkat Anda. Tidak wajib akun dan tidak ada analitik atau pelacakan.
+
+ExpiryGo adalah perangkat lunak bebas dan sumber terbuka dengan lisensi GNU General Public License v3.0 atau lebih baru.

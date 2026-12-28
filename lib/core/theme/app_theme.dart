@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
@@ -109,15 +108,17 @@ class AppTheme {
           )
         : generated.copyWith(surface: palette.darkBackground);
 
-    final fontFamily = cozy
-        ? GoogleFonts.nunito().fontFamily
-        : GoogleFonts.inter().fontFamily;
-    final buttonText = cozy
-        ? GoogleFonts.nunito(fontWeight: FontWeight.w800)
-        : GoogleFonts.inter(fontWeight: FontWeight.w600);
-    final buttonTextSoft = cozy
-        ? GoogleFonts.nunito(fontWeight: FontWeight.w700)
-        : GoogleFonts.inter(fontWeight: FontWeight.w600);
+    const cozyFontFamily = 'Nunito';
+    const modernFontFamily = 'Inter';
+    final fontFamily = cozy ? cozyFontFamily : modernFontFamily;
+    final buttonText = TextStyle(
+      fontFamily: fontFamily,
+      fontWeight: cozy ? FontWeight.w800 : FontWeight.w600,
+    );
+    final buttonTextSoft = TextStyle(
+      fontFamily: fontFamily,
+      fontWeight: cozy ? FontWeight.w700 : FontWeight.w600,
+    );
 
     final inputRadius = cozy ? AppRadii.input : AppRadii.md;
     final inputBorderWidth = cozy

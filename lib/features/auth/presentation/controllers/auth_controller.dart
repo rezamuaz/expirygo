@@ -1,6 +1,5 @@
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 import 'package:expirygo/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:expirygo/features/auth/domain/entities/auth_session.dart';
@@ -49,13 +48,6 @@ class AuthController extends Notifier<AuthState> {
     return _signIn(
       AuthProviderType.proton,
       (repository) => repository.signInWithProton(),
-    );
-  }
-
-  Future<bool> signInWithGoogle() {
-    return _signIn(
-      AuthProviderType.google,
-      (repository) => repository.signInWithGoogle(),
     );
   }
 
@@ -151,9 +143,6 @@ class AuthController extends Notifier<AuthState> {
     }
     if (error is FlutterAppAuthPlatformException) {
       return const AuthState(errorType: AuthErrorType.protonFailed);
-    }
-    if (error is GoogleSignInException) {
-      return const AuthState(errorType: AuthErrorType.googleFailed);
     }
     if (error is UserNotFoundException) {
       return AuthState(

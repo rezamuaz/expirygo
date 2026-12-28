@@ -7,7 +7,6 @@ import 'package:upgrader/upgrader.dart';
 
 import 'core/l10n/l10n.dart';
 import 'core/l10n/locale_controller.dart';
-import 'core/services/in_app_review_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'core/theme/theme_style_controller.dart';
@@ -32,9 +31,6 @@ class _ExpiryGoAppState extends ConsumerState<ExpiryGoApp> {
       unawaited(ref.read(themeControllerProvider.notifier).load());
       unawaited(ref.read(themeStyleControllerProvider.notifier).load());
       unawaited(ref.read(dateFormatControllerProvider.notifier).load());
-      try {
-        await ref.read(inAppReviewServiceProvider).monitor();
-      } catch (_) {}
     });
   }
 
@@ -56,8 +52,10 @@ class _ExpiryGoAppState extends ConsumerState<ExpiryGoApp> {
       themeMode: themeMode,
       builder: (context, child) {
         final content = child ?? const SizedBox.shrink();
-        if (defaultTargetPlatform != TargetPlatform.android &&
-            defaultTargetPlatform != TargetPlatform.iOS) {
+        const isFDroidBuild = bool.fromEnvironment('FDROID');
+        if (isFDroidBuild ||
+            (defaultTargetPlatform != TargetPlatform.android &&
+                defaultTargetPlatform != TargetPlatform.iOS)) {
           return content;
         }
         return UpgradeAlert(

@@ -1,0 +1,6 @@
+F-Droid readiness update.
+- Bundled Nunito and Inter fonts in assets (no runtime Google Fonts download)
+- New application id com.rezamuaz.expirygo
+- Removed Google Play Services / Play Review dependencies
+- Rate app now opens the F-Droid listing
+- Added bundled-font and F-Droid submission metadata

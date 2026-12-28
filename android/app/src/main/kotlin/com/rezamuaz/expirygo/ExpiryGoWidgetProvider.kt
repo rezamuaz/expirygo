@@ -1,4 +1,4 @@
-package com.example.expirygo
+package com.rezamuaz.expirygo
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager

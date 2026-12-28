@@ -1358,7 +1358,7 @@ abstract class AppLocalizations {
   /// No description provided for @rateApp.
   ///
   /// In en, this message translates to:
-  /// **'Rate app'**
+  /// **'Rate on F-Droid'**
   String get rateApp;
 
   /// No description provided for @navHome.

@@ -1,4 +1,4 @@
-package com.example.expirygo
+package com.rezamuaz.expirygo
 
 import android.content.Intent
 import io.flutter.embedding.android.FlutterFragmentActivity
