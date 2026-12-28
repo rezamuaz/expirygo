@@ -16,7 +16,7 @@ Repo: https://github.com/rezamuaz/expirygo.git
 Builds:
   - versionName: 1.0.5
     versionCode: 6
-    commit: REPLACE_WITH_RELEASE_COMMIT_HASH
+    commit: afb69bfd2d036fd7be0825e67cfc79455a654e52
     srclibs:
       - flutter@3.50.4
     rm:
