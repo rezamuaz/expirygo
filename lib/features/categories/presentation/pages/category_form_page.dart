@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/responsive_content.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/features/categories/domain/constants/default_categories.dart';
 import 'package:expirygo/features/categories/domain/entities/category.dart';
@@ -82,15 +83,14 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
       return;
     }
     final secondaryText = _secondaryReminderDaysController.text.trim();
-    final secondaryDays =
-        secondaryText.isEmpty ? null : int.tryParse(secondaryText);
+    final secondaryDays = secondaryText.isEmpty
+        ? null
+        : int.tryParse(secondaryText);
     if (secondaryText.isNotEmpty &&
         (secondaryDays == null ||
             secondaryDays < 1 ||
             secondaryDays == reminderDays)) {
-      setState(
-        () => _errorMessage = context.l10n.secondaryReminderInvalid,
-      );
+      setState(() => _errorMessage = context.l10n.secondaryReminderInvalid);
       return;
     }
 
@@ -147,188 +147,203 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
               : l10n.editCategoryTitle,
         ),
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.s16),
-          children: [
-            Center(
-              child: CategoryIconBadge(
-                iconKey: _selectedIcon,
-                colorValue: _selectedColor,
-                size: AppSizes.headerIcon,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s20),
-            TextFormField(
-              controller: _nameController,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
-                labelText: l10n.categoryNameLabel,
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.categoryNameRequired;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.s20),
-            Text(
-              l10n.categoryReminderLabel,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            Wrap(
-              spacing: AppSpacing.s8,
-              runSpacing: AppSpacing.s8,
+      body: SafeArea(
+        bottom: false,
+        child: ResponsiveContent(
+          maxWidth: AppSizes.tabletFormWidth,
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.s16),
               children: [
-                for (final days in DefaultCategories.reminderPresets)
-                  ChoiceChip(
-                    label: Text(l10n.reminderDaysValue(days)),
-                    selected: _reminderDaysController.text.trim() == '$days',
-                    onSelected: (_) => setState(
-                      () => _reminderDaysController.text = '$days',
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            TextFormField(
-              controller: _reminderDaysController,
-              keyboardType: TextInputType.number,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: l10n.categoryReminderCustomLabel,
-              ),
-              validator: (value) {
-                final days = int.tryParse(value?.trim() ?? '');
-                if (days == null || days < 1) {
-                  return l10n.categoryReminderInvalid;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.s20),
-            Text(
-              l10n.secondaryReminderLabel,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            Wrap(
-              spacing: AppSpacing.s8,
-              runSpacing: AppSpacing.s8,
-              children: [
-                ChoiceChip(
-                  label: Text(l10n.reminderNone),
-                  selected:
-                      _secondaryReminderDaysController.text.trim().isEmpty,
-                  onSelected: (_) => setState(
-                    () => _secondaryReminderDaysController.text = '',
+                Center(
+                  child: CategoryIconBadge(
+                    iconKey: _selectedIcon,
+                    colorValue: _selectedColor,
+                    size: AppSizes.headerIcon,
                   ),
                 ),
-                for (final days in DefaultCategories.reminderPresets)
-                  ChoiceChip(
-                    label: Text(l10n.reminderDaysValue(days)),
-                    selected: _secondaryReminderDaysController.text.trim() ==
-                        '$days',
-                    onSelected: (_) => setState(
-                      () => _secondaryReminderDaysController.text = '$days',
+                const SizedBox(height: AppSpacing.s20),
+                TextFormField(
+                  controller: _nameController,
+                  textInputAction: TextInputAction.done,
+                  decoration: InputDecoration(
+                    labelText: l10n.categoryNameLabel,
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return l10n.categoryNameRequired;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.s20),
+                Text(
+                  l10n.categoryReminderLabel,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
+                  children: [
+                    for (final days in DefaultCategories.reminderPresets)
+                      ChoiceChip(
+                        label: Text(l10n.reminderDaysValue(days)),
+                        selected:
+                            _reminderDaysController.text.trim() == '$days',
+                        onSelected: (_) => setState(
+                          () => _reminderDaysController.text = '$days',
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                TextFormField(
+                  controller: _reminderDaysController,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: l10n.categoryReminderCustomLabel,
+                  ),
+                  validator: (value) {
+                    final days = int.tryParse(value?.trim() ?? '');
+                    if (days == null || days < 1) {
+                      return l10n.categoryReminderInvalid;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.s20),
+                Text(
+                  l10n.secondaryReminderLabel,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
+                  children: [
+                    ChoiceChip(
+                      label: Text(l10n.reminderNone),
+                      selected: _secondaryReminderDaysController.text
+                          .trim()
+                          .isEmpty,
+                      onSelected: (_) => setState(
+                        () => _secondaryReminderDaysController.text = '',
+                      ),
                     ),
+                    for (final days in DefaultCategories.reminderPresets)
+                      ChoiceChip(
+                        label: Text(l10n.reminderDaysValue(days)),
+                        selected:
+                            _secondaryReminderDaysController.text.trim() ==
+                            '$days',
+                        onSelected: (_) => setState(
+                          () => _secondaryReminderDaysController.text = '$days',
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                TextFormField(
+                  controller: _secondaryReminderDaysController,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: l10n.secondaryReminderLabel,
                   ),
+                  validator: (value) {
+                    final text = value?.trim() ?? '';
+                    if (text.isEmpty) return null;
+                    final days = int.tryParse(text);
+                    final primary = int.tryParse(
+                      _reminderDaysController.text.trim(),
+                    );
+                    if (days == null || days < 1 || days == primary) {
+                      return l10n.secondaryReminderInvalid;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.s20),
+                Text(
+                  l10n.categoryIconLabel,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                Wrap(
+                  spacing: AppSpacing.s12,
+                  runSpacing: AppSpacing.s12,
+                  children: [
+                    for (var i = 0; i < DefaultCategories.iconKeys.length; i++)
+                      _IconChoice(
+                        iconKey: DefaultCategories.iconKeys[i],
+                        colorValue:
+                            DefaultCategories.colorValues[i %
+                                DefaultCategories.colorValues.length],
+                        selected:
+                            _selectedIcon == DefaultCategories.iconKeys[i],
+                        onTap: () {
+                          _customEmojiController.clear();
+                          setState(() {
+                            _selectedIcon = DefaultCategories.iconKeys[i];
+                          });
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                TextField(
+                  controller: _customEmojiController,
+                  decoration: InputDecoration(
+                    labelText: l10n.categoryEmojiLabel,
+                    hintText: l10n.categoryEmojiHint,
+                  ),
+                  onChanged: (value) {
+                    final text = value.trim();
+                    setState(() {
+                      if (text.isNotEmpty) {
+                        _selectedIcon =
+                            '${ConstantKeys.categoryEmojiPrefix}$text';
+                      } else if (_selectedIcon.startsWith(
+                        ConstantKeys.categoryEmojiPrefix,
+                      )) {
+                        _selectedIcon = DefaultCategories.iconKeys.first;
+                      }
+                    });
+                  },
+                ),
+                const SizedBox(height: AppSpacing.s20),
+                Text(
+                  l10n.categoryColorLabel,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                Wrap(
+                  spacing: AppSpacing.s12,
+                  runSpacing: AppSpacing.s12,
+                  children: [
+                    for (final colorValue in DefaultCategories.colorValues)
+                      _ColorChoice(
+                        colorValue: colorValue,
+                        selected: _selectedColor == colorValue,
+                        onTap: () =>
+                            setState(() => _selectedColor = colorValue),
+                      ),
+                  ],
+                ),
               ],
             ),
-            const SizedBox(height: AppSpacing.s12),
-            TextFormField(
-              controller: _secondaryReminderDaysController,
-              keyboardType: TextInputType.number,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: l10n.secondaryReminderLabel,
-              ),
-              validator: (value) {
-                final text = value?.trim() ?? '';
-                if (text.isEmpty) return null;
-                final days = int.tryParse(text);
-                final primary = int.tryParse(_reminderDaysController.text.trim());
-                if (days == null || days < 1 || days == primary) {
-                  return l10n.secondaryReminderInvalid;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.s20),
-            Text(
-              l10n.categoryIconLabel,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            Wrap(
-              spacing: AppSpacing.s12,
-              runSpacing: AppSpacing.s12,
-              children: [
-                for (var i = 0; i < DefaultCategories.iconKeys.length; i++)
-                  _IconChoice(
-                    iconKey: DefaultCategories.iconKeys[i],
-                    colorValue: DefaultCategories.colorValues[
-                        i % DefaultCategories.colorValues.length],
-                    selected: _selectedIcon == DefaultCategories.iconKeys[i],
-                    onTap: () {
-                      _customEmojiController.clear();
-                      setState(() {
-                        _selectedIcon = DefaultCategories.iconKeys[i];
-                      });
-                    },
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s16),
-            TextField(
-              controller: _customEmojiController,
-              decoration: InputDecoration(
-                labelText: l10n.categoryEmojiLabel,
-                hintText: l10n.categoryEmojiHint,
-              ),
-              onChanged: (value) {
-                final text = value.trim();
-                setState(() {
-                  if (text.isNotEmpty) {
-                    _selectedIcon =
-                        '${ConstantKeys.categoryEmojiPrefix}$text';
-                  } else if (_selectedIcon
-                      .startsWith(ConstantKeys.categoryEmojiPrefix)) {
-                    _selectedIcon = DefaultCategories.iconKeys.first;
-                  }
-                });
-              },
-            ),
-            const SizedBox(height: AppSpacing.s20),
-            Text(
-              l10n.categoryColorLabel,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            Wrap(
-              spacing: AppSpacing.s12,
-              runSpacing: AppSpacing.s12,
-              children: [
-                for (final colorValue in DefaultCategories.colorValues)
-                  _ColorChoice(
-                    colorValue: colorValue,
-                    selected: _selectedColor == colorValue,
-                    onTap: () => setState(() => _selectedColor = colorValue),
-                  ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
       bottomNavigationBar: SafeArea(

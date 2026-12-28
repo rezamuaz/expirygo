@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/responsive_content.dart';
 import 'package:expirygo/core/theme/app_theme.dart';
 import 'package:expirygo/core/theme/theme_style.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
@@ -434,97 +435,804 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
         icon: const Icon(Icons.add),
         label: Text(l10n.addProduct),
       ),
-      body: Column(
-        children: [
-          if (productsState.products.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s16,
-                AppSpacing.s8,
-                AppSpacing.s16,
-                0,
-              ),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _searchQuery = value),
-                decoration: InputDecoration(
-                  hintText: l10n.searchProductsHint,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _searchQuery.isEmpty
-                      ? null
-                      : IconButton(
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _searchQuery = '');
-                          },
-                          tooltip: l10n.clearSearch,
-                          icon: const Icon(Icons.clear_rounded),
-                        ),
-                  isDense: true,
+      body: ResponsiveContent(
+        child: Column(
+          children: [
+            if (productsState.products.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s16,
+                  AppSpacing.s8,
+                  AppSpacing.s16,
+                  0,
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchProductsHint,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                            tooltip: l10n.clearSearch,
+                            icon: const Icon(Icons.clear_rounded),
+                          ),
+                    isDense: true,
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              key: _filterKey,
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s16,
-                AppSpacing.s8,
-                AppSpacing.s16,
-                AppSpacing.s4,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: l10n.categoryLabel,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.s12,
-                          vertical: AppSpacing.s10,
-                        ),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String?>(
-                          value: selectedCategoryValid
-                              ? _selectedCategoryId
-                              : null,
+              Padding(
+                key: _filterKey,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s16,
+                  AppSpacing.s8,
+                  AppSpacing.s16,
+                  AppSpacing.s4,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: l10n.categoryLabel,
                           isDense: true,
-                          isExpanded: true,
-                          items: [
-                            DropdownMenuItem<String?>(
-                              value: null,
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.category_rounded,
-                                    size: AppSizes.categoryBadgeIcon,
-                                  ),
-                                  const SizedBox(width: AppSpacing.s8),
-                                  Expanded(
-                                    child: Text(
-                                      l10n.allCategories,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ...categoriesState.categories.map(
-                              (category) => DropdownMenuItem<String?>(
-                                value: category.id,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.s12,
+                            vertical: AppSpacing.s10,
+                          ),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String?>(
+                            value: selectedCategoryValid
+                                ? _selectedCategoryId
+                                : null,
+                            isDense: true,
+                            isExpanded: true,
+                            items: [
+                              DropdownMenuItem<String?>(
+                                value: null,
                                 child: Row(
                                   children: [
-                                    CategoryIconBadge(
-                                      iconKey: category.iconKey,
-                                      colorValue: category.colorValue,
+                                    const Icon(
+                                      Icons.category_rounded,
                                       size: AppSizes.categoryBadgeIcon,
                                     ),
                                     const SizedBox(width: AppSpacing.s8),
                                     Expanded(
                                       child: Text(
-                                        categoryDisplayName(l10n, category),
+                                        l10n.allCategories,
                                         overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              ...categoriesState.categories.map(
+                                (category) => DropdownMenuItem<String?>(
+                                  value: category.id,
+                                  child: Row(
+                                    children: [
+                                      CategoryIconBadge(
+                                        iconKey: category.iconKey,
+                                        colorValue: category.colorValue,
+                                        size: AppSizes.categoryBadgeIcon,
+                                      ),
+                                      const SizedBox(width: AppSpacing.s8),
+                                      Expanded(
+                                        child: Text(
+                                          categoryDisplayName(l10n, category),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged: (value) =>
+                                setState(() => _selectedCategoryId = value),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s10),
+                    Expanded(
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: l10n.sortByLabel,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.s12,
+                            vertical: AppSpacing.s10,
+                          ),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<_ProductSort>(
+                            value: _sort,
+                            isDense: true,
+                            isExpanded: true,
+                            itemHeight: AppSizes.sortDropdownItemHeight,
+                            items: _ProductSort.values
+                                .map(
+                                  (sort) => DropdownMenuItem<_ProductSort>(
+                                    value: sort,
+                                    child: Text(
+                                      _sortLabel(l10n, sort),
+                                      style: theme.textTheme.bodySmall,
+                                      maxLines: 2,
+                                      softWrap: true,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value != null) setState(() => _sort = value);
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s16,
+                  AppSpacing.s8,
+                  AppSpacing.s16,
+                  0,
+                ),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _statusChip(l10n.allStatuses, null),
+                      const SizedBox(width: AppSpacing.s8),
+                      _statusChip(l10n.statusSafe, ExpiryStatus.safe),
+                      const SizedBox(width: AppSpacing.s8),
+                      _statusChip(
+                        l10n.statusExpiringSoon,
+                        ExpiryStatus.expiringSoon,
+                      ),
+                      const SizedBox(width: AppSpacing.s8),
+                      _statusChip(l10n.statusExpired, ExpiryStatus.expired),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            Expanded(
+              child: Builder(
+                builder: (context) {
+                  if (productsState.isLoading &&
+                      productsState.products.isEmpty) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (productsState.errorMessage != null &&
+                      productsState.products.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.s24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.error_outline_rounded,
+                              size: AppSizes.errorIcon,
+                              color: colorScheme.error,
+                            ),
+                            const SizedBox(height: AppSpacing.s12),
+                            Text(
+                              productsState.errorMessage!,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppSpacing.s16),
+                            FilledButton.icon(
+                              onPressed: controller.load,
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: Text(l10n.tryAgain),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (productsState.products.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.s24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.inventory_2_outlined,
+                              size: AppSizes.emptyStateIcon,
+                              color: colorScheme.primary,
+                            ),
+                            const SizedBox(height: AppSpacing.s16),
+                            Text(
+                              l10n.noProductsTitle,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.s8),
+                            Text(
+                              l10n.noProductsSubtitle,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (filteredProducts.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.s24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              size: AppSizes.emptyStateIcon,
+                              color: colorScheme.primary,
+                            ),
+                            const SizedBox(height: AppSpacing.s16),
+                            Text(
+                              l10n.noFilteredProductsTitle,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppSpacing.s8),
+                            Text(
+                              l10n.noFilteredProductsSubtitle,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  return RefreshIndicator(
+                    onRefresh: controller.load,
+                    child: ListView.separated(
+                      controller: _productsScrollController,
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.s16,
+                        AppSpacing.s8,
+                        AppSpacing.s16,
+                        AppSpacing.listBottom,
+                      ),
+                      itemCount: filteredProducts.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpacing.s10),
+                      itemBuilder: (context, index) {
+                        final product = filteredProducts[index];
+                        final category = categoriesById[product.categoryId];
+                        final tokens = AppTheme.tokensOf(context);
+                        final status = controller.statusFor(product);
+                        final categoryIconKey = category?.iconKey ?? 'other';
+                        final categoryColor = Color(
+                          category?.colorValue ??
+                              tokens.palette.categoryFallbackValue,
+                        );
+                        final localeCode = Localizations.localeOf(context)
+                            .languageCode;
+                        final manufactureDate = product.manufactureDate == null
+                            ? ''
+                            : DateFormatter.formatDate(
+                                product.manufactureDate!,
+                                dateFormat,
+                                localeCode,
+                              );
+                        final quantity = product.quantity?.toString() ?? '-';
+                        final expiryText = DateFormatter.formatDate(
+                          product.expiryDate,
+                          dateFormat,
+                          localeCode,
+                        );
+                        final now = DateTime.now();
+                        final daysLeft =
+                            DateTime(
+                                  product.expiryDate.year,
+                                  product.expiryDate.month,
+                                  product.expiryDate.day,
+                                )
+                                .difference(
+                                  DateTime(now.year, now.month, now.day),
+                                )
+                                .inDays;
+                        final showRemaining = status != ExpiryStatus.safe;
+                        final statusPillText = status == ExpiryStatus.expired
+                            ? '$daysLeft ${l10n.remainingDayUnit}'
+                            : daysLeft == 0
+                            ? l10n.dueToday
+                            : l10n.daysLeftPill(daysLeft);
+                        final isCozy = tokens.style == AppThemeStyle.cozy;
+                        final badgeAccent = isCozy
+                            ? tokens.palette.accent
+                            : tokens.palette.primary;
+                        final remainingStart = Color.lerp(
+                          badgeAccent,
+                          colorScheme.surface,
+                          isCozy ? 0.0 : 0.26,
+                        )!.withValues(alpha: isCozy ? 0.90 : 0.78);
+                        final remainingEnd = Color.lerp(
+                          badgeAccent,
+                          colorScheme.surface,
+                          isCozy ? 0.28 : 0.58,
+                        )!.withValues(alpha: isCozy ? 0.64 : 0.38);
+                        final (
+                          statusBg,
+                          statusBgEnd,
+                          statusFg,
+                        ) = switch (status) {
+                          ExpiryStatus.expired => (
+                            colorScheme.errorContainer.withValues(alpha: 0.88),
+                            colorScheme.errorContainer.withValues(alpha: 0.56),
+                            colorScheme.onErrorContainer,
+                          ),
+                          ExpiryStatus.expiringSoon => (
+                            remainingStart,
+                            remainingEnd,
+                            isCozy
+                                ? AppColors.cozyCocoa
+                                : colorScheme.onSurface,
+                          ),
+                          ExpiryStatus.safe => (
+                            colorScheme.secondaryContainer,
+                            colorScheme.secondaryContainer,
+                            colorScheme.onSecondaryContainer,
+                          ),
+                        };
+                        final photoPath = product.photoPath;
+                        final hasPhoto =
+                            photoPath != null && photoPath.trim().isNotEmpty;
+                        final batchText = l10n.batchValue(product.batch);
+                        final locationText = product.location?.trim() ?? '';
+                        final hasLocation = locationText.isNotEmpty;
+                        final notesText = product.notes?.trim() ?? '';
+
+                        final expiryDay = DateTime(
+                          product.expiryDate.year,
+                          product.expiryDate.month,
+                          product.expiryDate.day,
+                        );
+                        final today = DateTime(now.year, now.month, now.day);
+                        final mfgDay = product.manufactureDate == null
+                            ? null
+                            : DateTime(
+                                product.manufactureDate!.year,
+                                product.manufactureDate!.month,
+                                product.manufactureDate!.day,
+                              );
+                        double progress = 0;
+                        if (mfgDay != null) {
+                          final totalDays = expiryDay.difference(mfgDay).inDays;
+                          if (totalDays > 0) {
+                            progress =
+                                (today.difference(mfgDay).inDays / totalDays)
+                                    .clamp(0.0, 1.0)
+                                    .toDouble();
+                          } else {
+                            progress = today.isAfter(expiryDay) ? 1.0 : 0.0;
+                          }
+                        }
+                        final mfgDisplay = manufactureDate.isEmpty
+                            ? '-'
+                            : manufactureDate;
+
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Card(
+                              key: index == 0 ? _firstProductKey : null,
+                              margin: EdgeInsets.zero,
+                              clipBehavior: Clip.antiAlias,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  tokens.cardRadius,
+                                ),
+                                side: BorderSide(
+                                  color: tokens.cardBorderColor,
+                                  width: tokens.cardBorderWidth,
+                                ),
+                              ),
+                              child: InkWell(
+                                onTap: () => _openForm(product),
+                                child: CustomPaint(
+                                  foregroundPainter: _StitchedBorderPainter(
+                                    color: tokens.cardBorderColor.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                    radius: tokens.cardRadius - AppSpacing.s4,
+                                    strokeWidth: AppSizes.stitchedStrokeWidth,
+                                    dash: AppSizes.stitchedDash,
+                                    gap: AppSizes.stitchedGap,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      AppSpacing.s10,
+                                      AppSpacing.s14,
+                                      AppSpacing.s8,
+                                      AppSpacing.s8,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Stack(
+                                              clipBehavior: Clip.none,
+                                              children: [
+                                                _ProductThumbnail(
+                                                  photoPath: hasPhoto
+                                                      ? photoPath
+                                                      : null,
+                                                  categoryIconKey:
+                                                      categoryIconKey,
+                                                  categoryColor: categoryColor,
+                                                ),
+                                                if (product.quantity != null)
+                                                  Positioned(
+                                                    top: -AppSpacing.s4,
+                                                    right: -AppSpacing.s4,
+                                                    child: _PillBadge(
+                                                      text: 'x$quantity',
+                                                      background:
+                                                          colorScheme.primary,
+                                                      foreground:
+                                                          colorScheme.onPrimary,
+                                                      borderColor: colorScheme
+                                                          .surface
+                                                          .withValues(
+                                                            alpha: 0.9,
+                                                          ),
+                                                      shadowColor:
+                                                          colorScheme.primary,
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              width: AppSpacing.s8,
+                                            ),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Padding(
+                                                    padding: EdgeInsets.only(
+                                                      right: showRemaining
+                                                          ? AppSizes
+                                                                .topOverlayReserveWithStatus
+                                                          : AppSizes
+                                                                .topOverlayReserve,
+                                                    ),
+                                                    child: category == null
+                                                        ? const SizedBox.shrink()
+                                                        : Row(
+                                                            children: [
+                                                              Icon(
+                                                                categoryIconData(
+                                                                  categoryIconKey,
+                                                                ),
+                                                                size: AppSizes
+                                                                    .metaIcon,
+                                                                color:
+                                                                    colorScheme
+                                                                        .primary,
+                                                              ),
+                                                              const SizedBox(
+                                                                width:
+                                                                    AppSpacing
+                                                                        .s4,
+                                                              ),
+                                                              Expanded(
+                                                                child: Text(
+                                                                  categoryDisplayName(
+                                                                    l10n,
+                                                                    category,
+                                                                  ).toUpperCase(),
+                                                                  style: theme
+                                                                      .textTheme
+                                                                      .labelSmall
+                                                                      ?.copyWith(
+                                                                        color: colorScheme
+                                                                            .primary,
+                                                                        fontWeight:
+                                                                            FontWeight.w700,
+                                                                      ),
+                                                                  maxLines: 1,
+                                                                  overflow:
+                                                                      TextOverflow
+                                                                          .ellipsis,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                  ),
+                                                  if (category == null)
+                                                    const SizedBox(
+                                                      height: AppSpacing.s20,
+                                                    ),
+                                                  const SizedBox(
+                                                    height: AppSpacing.s4,
+                                                  ),
+                                                  Padding(
+                                                    padding: EdgeInsets.only(
+                                                      right:
+                                                          (category == null
+                                                              ? (showRemaining
+                                                                    ? AppSizes
+                                                                          .topOverlayReserveWithStatus
+                                                                    : AppSizes
+                                                                          .topOverlayReserve)
+                                                              : 0) +
+                                                          AppSpacing.s16,
+                                                    ),
+                                                    child: Text(
+                                                      product.name,
+                                                      style: theme
+                                                          .textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                            color: colorScheme
+                                                                .onSurface,
+                                                            fontSize: AppSizes
+                                                                .productCardTitleFontSize,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(
+                                                    height: AppSpacing.s4,
+                                                  ),
+                                                  Wrap(
+                                                    spacing: AppSpacing.s4,
+                                                    runSpacing: AppSpacing.s4,
+                                                    children: [
+                                                      if (hasLocation)
+                                                        _PillBadge(
+                                                          text: locationText,
+                                                          icon: Icons
+                                                              .location_on_outlined,
+                                                          background: colorScheme
+                                                              .secondaryContainer,
+                                                          foreground: colorScheme
+                                                              .onSecondaryContainer,
+                                                        ),
+                                                      _PillBadge(
+                                                        text: batchText,
+                                                        background: colorScheme
+                                                            .surfaceContainerHighest,
+                                                        foreground: colorScheme
+                                                            .onSurfaceVariant,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  if (notesText.isNotEmpty) ...[
+                                                    const SizedBox(
+                                                      height: AppSpacing.s4,
+                                                    ),
+                                                    Text(
+                                                      notesText,
+                                                      style: theme
+                                                          .textTheme
+                                                          .labelSmall
+                                                          ?.copyWith(
+                                                            color: colorScheme
+                                                                .onSurfaceVariant,
+                                                            fontStyle: FontStyle
+                                                                .italic,
+                                                          ),
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ],
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: AppSpacing.s6,
+                                            bottom: AppSpacing.s2,
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Expanded(
+                                                child: mfgDay == null
+                                                    ? Padding(
+                                                        padding:
+                                                            const EdgeInsets.only(
+                                                              left:
+                                                                  AppSizes
+                                                                      .productThumbnailWidth +
+                                                                  AppSpacing.s8,
+                                                            ),
+                                                        child: Text(
+                                                          '${l10n.expShort}: $expiryText',
+                                                          style: theme
+                                                              .textTheme
+                                                              .labelSmall
+                                                              ?.copyWith(
+                                                                color: colorScheme
+                                                                    .onSurfaceVariant,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w700,
+                                                              ),
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                        ),
+                                                      )
+                                                    : Row(
+                                                        children: [
+                                                          Text(
+                                                            '${l10n.mfgShort}: $mfgDisplay',
+                                                            softWrap: false,
+                                                            style: theme
+                                                                .textTheme
+                                                                .labelSmall
+                                                                ?.copyWith(
+                                                                  color: colorScheme
+                                                                      .onSurfaceVariant,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w700,
+                                                                ),
+                                                          ),
+                                                          const SizedBox(
+                                                            width:
+                                                                AppSpacing.s6,
+                                                          ),
+                                                          Expanded(
+                                                            child: _ExpiryProgressBar(
+                                                              value: progress,
+                                                              trackColor:
+                                                                  colorScheme
+                                                                      .surfaceContainerHighest,
+                                                              fillColor: tokens
+                                                                  .palette
+                                                                  .accent,
+                                                              borderColor:
+                                                                  colorScheme
+                                                                      .outlineVariant,
+                                                              thumbBorderColor:
+                                                                  colorScheme
+                                                                      .surface,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(
+                                                            width:
+                                                                AppSpacing.s6,
+                                                          ),
+                                                          Text(
+                                                            '${l10n.expShort}: $expiryText',
+                                                            softWrap: false,
+                                                            style: theme
+                                                                .textTheme
+                                                                .labelSmall
+                                                                ?.copyWith(
+                                                                  color: colorScheme
+                                                                      .onSurfaceVariant,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w700,
+                                                                ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                              ),
+                                              const SizedBox(
+                                                width: AppSpacing.s4,
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  right: AppSpacing.s4,
+                                                ),
+                                                child: _buildProductActionMenu(
+                                                  product,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              top: AppSpacing.s8,
+                              right: AppSpacing.s4,
+                              child: SizedBox(
+                                height: AppSizes.bellButtonSize,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    if (showRemaining) ...[
+                                      ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          maxWidth:
+                                              AppSizes.productStatusColumnWidth,
+                                        ),
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerRight,
+                                          child: _PillBadge(
+                                            text: statusPillText,
+                                            background: statusBg,
+                                            gradientEnd: statusBgEnd,
+                                            foreground: statusFg,
+                                            borderColor: colorScheme.surface
+                                                .withValues(alpha: 0.72),
+                                            shadowColor: badgeAccent,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                    const SizedBox(width: AppSpacing.s4),
+                                    Tooltip(
+                                      message: product.notificationsEnabled
+                                          ? l10n.disableNotifications
+                                          : l10n.enableNotifications,
+                                      child: IconButton(
+                                        onPressed: () => _toggleNotifications(
+                                          product,
+                                          !product.notificationsEnabled,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                        constraints:
+                                            const BoxConstraints.tightFor(
+                                              width: AppSizes.bellButtonSize,
+                                              height: AppSizes.bellButtonSize,
+                                            ),
+                                        iconSize: AppSizes.bellIconSize,
+                                        icon: Transform.rotate(
+                                          angle: AppSizes.bellTiltRadians,
+                                          child: _buildBellIcon(
+                                            active:
+                                                product.notificationsEnabled,
+                                            tokens: tokens,
+                                            colorScheme: colorScheme,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -532,707 +1240,15 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                               ),
                             ),
                           ],
-                          onChanged: (value) =>
-                              setState(() => _selectedCategoryId = value),
-                        ),
-                      ),
+                        );
+                      },
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.s10),
-                  Expanded(
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: l10n.sortByLabel,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.s12,
-                          vertical: AppSpacing.s10,
-                        ),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<_ProductSort>(
-                          value: _sort,
-                          isDense: true,
-                          isExpanded: true,
-                          itemHeight: AppSizes.sortDropdownItemHeight,
-                          items: _ProductSort.values
-                              .map(
-                                (sort) => DropdownMenuItem<_ProductSort>(
-                                  value: sort,
-                                  child: Text(
-                                    _sortLabel(l10n, sort),
-                                    style: theme.textTheme.bodySmall,
-                                    maxLines: 2,
-                                    softWrap: true,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (value) {
-                            if (value != null) setState(() => _sort = value);
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s16,
-                AppSpacing.s8,
-                AppSpacing.s16,
-                0,
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _statusChip(l10n.allStatuses, null),
-                    const SizedBox(width: AppSpacing.s8),
-                    _statusChip(l10n.statusSafe, ExpiryStatus.safe),
-                    const SizedBox(width: AppSpacing.s8),
-                    _statusChip(
-                      l10n.statusExpiringSoon,
-                      ExpiryStatus.expiringSoon,
-                    ),
-                    const SizedBox(width: AppSpacing.s8),
-                    _statusChip(l10n.statusExpired, ExpiryStatus.expired),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],
-          Expanded(
-            child: Builder(
-              builder: (context) {
-                if (productsState.isLoading && productsState.products.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                if (productsState.errorMessage != null &&
-                    productsState.products.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.s24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.error_outline_rounded,
-                            size: AppSizes.errorIcon,
-                            color: colorScheme.error,
-                          ),
-                          const SizedBox(height: AppSpacing.s12),
-                          Text(
-                            productsState.errorMessage!,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: AppSpacing.s16),
-                          FilledButton.icon(
-                            onPressed: controller.load,
-                            icon: const Icon(Icons.refresh_rounded),
-                            label: Text(l10n.tryAgain),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                if (productsState.products.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.s24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.inventory_2_outlined,
-                            size: AppSizes.emptyStateIcon,
-                            color: colorScheme.primary,
-                          ),
-                          const SizedBox(height: AppSpacing.s16),
-                          Text(
-                            l10n.noProductsTitle,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.s8),
-                          Text(
-                            l10n.noProductsSubtitle,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                if (filteredProducts.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.s24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.search_off_rounded,
-                            size: AppSizes.emptyStateIcon,
-                            color: colorScheme.primary,
-                          ),
-                          const SizedBox(height: AppSpacing.s16),
-                          Text(
-                            l10n.noFilteredProductsTitle,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: AppSpacing.s8),
-                          Text(
-                            l10n.noFilteredProductsSubtitle,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: controller.load,
-                  child: ListView.separated(
-                    controller: _productsScrollController,
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.s16,
-                      AppSpacing.s8,
-                      AppSpacing.s16,
-                      AppSpacing.listBottom,
-                    ),
-                    itemCount: filteredProducts.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.s10),
-                    itemBuilder: (context, index) {
-                      final product = filteredProducts[index];
-                      final category = categoriesById[product.categoryId];
-                      final tokens = AppTheme.tokensOf(context);
-                      final status = controller.statusFor(product);
-                      final categoryIconKey = category?.iconKey ?? 'other';
-                      final categoryColor = Color(
-                        category?.colorValue ??
-                            tokens.palette.categoryFallbackValue,
-                      );
-                      final localeCode = Localizations.localeOf(context)
-                          .languageCode;
-                      final manufactureDate = product.manufactureDate == null
-                          ? ''
-                          : DateFormatter.formatDate(
-                              product.manufactureDate!,
-                              dateFormat,
-                              localeCode,
-                            );
-                      final quantity = product.quantity?.toString() ?? '-';
-                      final expiryText = DateFormatter.formatDate(
-                        product.expiryDate,
-                        dateFormat,
-                        localeCode,
-                      );
-                      final now = DateTime.now();
-                      final daysLeft =
-                          DateTime(
-                                product.expiryDate.year,
-                                product.expiryDate.month,
-                                product.expiryDate.day,
-                              )
-                              .difference(
-                                DateTime(now.year, now.month, now.day),
-                              )
-                              .inDays;
-                      final showRemaining = status != ExpiryStatus.safe;
-                      final statusPillText = status == ExpiryStatus.expired
-                          ? '$daysLeft ${l10n.remainingDayUnit}'
-                          : daysLeft == 0
-                          ? l10n.dueToday
-                          : l10n.daysLeftPill(daysLeft);
-                      final isCozy = tokens.style == AppThemeStyle.cozy;
-                      final badgeAccent = isCozy
-                          ? tokens.palette.accent
-                          : tokens.palette.primary;
-                      final remainingStart = Color.lerp(
-                        badgeAccent,
-                        colorScheme.surface,
-                        isCozy ? 0.0 : 0.26,
-                      )!.withValues(alpha: isCozy ? 0.90 : 0.78);
-                      final remainingEnd = Color.lerp(
-                        badgeAccent,
-                        colorScheme.surface,
-                        isCozy ? 0.28 : 0.58,
-                      )!.withValues(alpha: isCozy ? 0.64 : 0.38);
-                      final (
-                        statusBg,
-                        statusBgEnd,
-                        statusFg,
-                      ) = switch (status) {
-                        ExpiryStatus.expired => (
-                          colorScheme.errorContainer.withValues(alpha: 0.88),
-                          colorScheme.errorContainer.withValues(alpha: 0.56),
-                          colorScheme.onErrorContainer,
-                        ),
-                        ExpiryStatus.expiringSoon => (
-                          remainingStart,
-                          remainingEnd,
-                          isCozy ? AppColors.cozyCocoa : colorScheme.onSurface,
-                        ),
-                        ExpiryStatus.safe => (
-                          colorScheme.secondaryContainer,
-                          colorScheme.secondaryContainer,
-                          colorScheme.onSecondaryContainer,
-                        ),
-                      };
-                      final photoPath = product.photoPath;
-                      final hasPhoto =
-                          photoPath != null && photoPath.trim().isNotEmpty;
-                      final batchText = l10n.batchValue(product.batch);
-                      final locationText = product.location?.trim() ?? '';
-                      final hasLocation = locationText.isNotEmpty;
-                      final notesText = product.notes?.trim() ?? '';
-
-                      final expiryDay = DateTime(
-                        product.expiryDate.year,
-                        product.expiryDate.month,
-                        product.expiryDate.day,
-                      );
-                      final today = DateTime(now.year, now.month, now.day);
-                      final mfgDay = product.manufactureDate == null
-                          ? null
-                          : DateTime(
-                              product.manufactureDate!.year,
-                              product.manufactureDate!.month,
-                              product.manufactureDate!.day,
-                            );
-                      double progress = 0;
-                      if (mfgDay != null) {
-                        final totalDays = expiryDay.difference(mfgDay).inDays;
-                        if (totalDays > 0) {
-                          progress =
-                              (today.difference(mfgDay).inDays / totalDays)
-                                  .clamp(0.0, 1.0)
-                                  .toDouble();
-                        } else {
-                          progress = today.isAfter(expiryDay) ? 1.0 : 0.0;
-                        }
-                      }
-                      final mfgDisplay = manufactureDate.isEmpty
-                          ? '-'
-                          : manufactureDate;
-
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Card(
-                            key: index == 0 ? _firstProductKey : null,
-                            margin: EdgeInsets.zero,
-                            clipBehavior: Clip.antiAlias,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                tokens.cardRadius,
-                              ),
-                              side: BorderSide(
-                                color: tokens.cardBorderColor,
-                                width: tokens.cardBorderWidth,
-                              ),
-                            ),
-                            child: InkWell(
-                              onTap: () => _openForm(product),
-                              child: CustomPaint(
-                                foregroundPainter: _StitchedBorderPainter(
-                                  color: tokens.cardBorderColor.withValues(
-                                    alpha: 0.4,
-                                  ),
-                                  radius: tokens.cardRadius - AppSpacing.s4,
-                                  strokeWidth: AppSizes.stitchedStrokeWidth,
-                                  dash: AppSizes.stitchedDash,
-                                  gap: AppSizes.stitchedGap,
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppSpacing.s10,
-                                    AppSpacing.s14,
-                                    AppSpacing.s8,
-                                    AppSpacing.s8,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Stack(
-                                            clipBehavior: Clip.none,
-                                            children: [
-                                              _ProductThumbnail(
-                                                photoPath: hasPhoto
-                                                    ? photoPath
-                                                    : null,
-                                                categoryIconKey:
-                                                    categoryIconKey,
-                                                categoryColor: categoryColor,
-                                              ),
-                                              if (product.quantity != null)
-                                                Positioned(
-                                                  top: -AppSpacing.s4,
-                                                  right: -AppSpacing.s4,
-                                                  child: _PillBadge(
-                                                    text: 'x$quantity',
-                                                    background:
-                                                        colorScheme.primary,
-                                                    foreground:
-                                                        colorScheme.onPrimary,
-                                                    borderColor: colorScheme
-                                                        .surface
-                                                        .withValues(alpha: 0.9),
-                                                    shadowColor:
-                                                        colorScheme.primary,
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                          const SizedBox(width: AppSpacing.s8),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Padding(
-                                                  padding: EdgeInsets.only(
-                                                    right: showRemaining
-                                                        ? AppSizes
-                                                              .topOverlayReserveWithStatus
-                                                        : AppSizes
-                                                              .topOverlayReserve,
-                                                  ),
-                                                  child: category == null
-                                                      ? const SizedBox.shrink()
-                                                      : Row(
-                                                          children: [
-                                                            Icon(
-                                                              categoryIconData(
-                                                                categoryIconKey,
-                                                              ),
-                                                              size: AppSizes
-                                                                  .metaIcon,
-                                                              color: colorScheme
-                                                                  .primary,
-                                                            ),
-                                                            const SizedBox(
-                                                              width:
-                                                                  AppSpacing.s4,
-                                                            ),
-                                                            Expanded(
-                                                              child: Text(
-                                                                categoryDisplayName(
-                                                                  l10n,
-                                                                  category,
-                                                                ).toUpperCase(),
-                                                                style: theme
-                                                                    .textTheme
-                                                                    .labelSmall
-                                                                    ?.copyWith(
-                                                                      color: colorScheme
-                                                                          .primary,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w700,
-                                                                    ),
-                                                                maxLines: 1,
-                                                                overflow:
-                                                                    TextOverflow
-                                                                        .ellipsis,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                ),
-                                                if (category == null)
-                                                  const SizedBox(
-                                                    height: AppSpacing.s20,
-                                                  ),
-                                                const SizedBox(
-                                                  height: AppSpacing.s4,
-                                                ),
-                                                Padding(
-                                                  padding: EdgeInsets.only(
-                                                    right:
-                                                        (category == null
-                                                            ? (showRemaining
-                                                                  ? AppSizes
-                                                                        .topOverlayReserveWithStatus
-                                                                  : AppSizes
-                                                                        .topOverlayReserve)
-                                                            : 0) +
-                                                        AppSpacing.s16,
-                                                  ),
-                                                  child: Text(
-                                                    product.name,
-                                                    style: theme
-                                                        .textTheme
-                                                        .titleMedium
-                                                        ?.copyWith(
-                                                          color: colorScheme
-                                                              .onSurface,
-                                                          fontSize: AppSizes
-                                                              .productCardTitleFontSize,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                        ),
-                                                    maxLines: 2,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                  height: AppSpacing.s4,
-                                                ),
-                                                Wrap(
-                                                  spacing: AppSpacing.s4,
-                                                  runSpacing: AppSpacing.s4,
-                                                  children: [
-                                                    if (hasLocation)
-                                                      _PillBadge(
-                                                        text: locationText,
-                                                        icon: Icons
-                                                            .location_on_outlined,
-                                                        background: colorScheme
-                                                            .secondaryContainer,
-                                                        foreground: colorScheme
-                                                            .onSecondaryContainer,
-                                                      ),
-                                                    _PillBadge(
-                                                      text: batchText,
-                                                      background: colorScheme
-                                                          .surfaceContainerHighest,
-                                                      foreground: colorScheme
-                                                          .onSurfaceVariant,
-                                                    ),
-                                                  ],
-                                                ),
-                                                if (notesText.isNotEmpty) ...[
-                                                  const SizedBox(
-                                                    height: AppSpacing.s4,
-                                                  ),
-                                                  Text(
-                                                    notesText,
-                                                    style: theme
-                                                        .textTheme
-                                                        .labelSmall
-                                                        ?.copyWith(
-                                                          color: colorScheme
-                                                              .onSurfaceVariant,
-                                                          fontStyle:
-                                                              FontStyle.italic,
-                                                        ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ],
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          top: AppSpacing.s6,
-                                          bottom: AppSpacing.s2,
-                                        ),
-                                        child: Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: [
-                                            Expanded(
-                                              child: mfgDay == null
-                                                  ? Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            left:
-                                                                AppSizes
-                                                                    .productThumbnailWidth +
-                                                                AppSpacing.s8,
-                                                          ),
-                                                      child: Text(
-                                                        '${l10n.expShort}: $expiryText',
-                                                        style: theme
-                                                            .textTheme
-                                                            .labelSmall
-                                                            ?.copyWith(
-                                                              color: colorScheme
-                                                                  .onSurfaceVariant,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w700,
-                                                            ),
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                      ),
-                                                    )
-                                                  : Row(
-                                                      children: [
-                                                        Text(
-                                                          '${l10n.mfgShort}: $mfgDisplay',
-                                                          softWrap: false,
-                                                          style: theme
-                                                              .textTheme
-                                                              .labelSmall
-                                                              ?.copyWith(
-                                                                color: colorScheme
-                                                                    .onSurfaceVariant,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w700,
-                                                              ),
-                                                        ),
-                                                        const SizedBox(
-                                                          width: AppSpacing.s6,
-                                                        ),
-                                                        Expanded(
-                                                          child: _ExpiryProgressBar(
-                                                            value: progress,
-                                                            trackColor: colorScheme
-                                                                .surfaceContainerHighest,
-                                                            fillColor: tokens
-                                                                .palette
-                                                                .accent,
-                                                            borderColor: colorScheme
-                                                                .outlineVariant,
-                                                            thumbBorderColor:
-                                                                colorScheme
-                                                                    .surface,
-                                                          ),
-                                                        ),
-                                                        const SizedBox(
-                                                          width: AppSpacing.s6,
-                                                        ),
-                                                        Text(
-                                                          '${l10n.expShort}: $expiryText',
-                                                          softWrap: false,
-                                                          style: theme
-                                                              .textTheme
-                                                              .labelSmall
-                                                              ?.copyWith(
-                                                                color: colorScheme
-                                                                    .onSurfaceVariant,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w700,
-                                                              ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                            ),
-                                            const SizedBox(
-                                              width: AppSpacing.s4,
-                                            ),
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                right: AppSpacing.s4,
-                                              ),
-                                              child: _buildProductActionMenu(
-                                                product,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: AppSpacing.s8,
-                            right: AppSpacing.s4,
-                            child: SizedBox(
-                              height: AppSizes.bellButtonSize,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  if (showRemaining) ...[
-                                    ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth:
-                                            AppSizes.productStatusColumnWidth,
-                                      ),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerRight,
-                                        child: _PillBadge(
-                                          text: statusPillText,
-                                          background: statusBg,
-                                          gradientEnd: statusBgEnd,
-                                          foreground: statusFg,
-                                          borderColor: colorScheme.surface
-                                              .withValues(alpha: 0.72),
-                                          shadowColor: badgeAccent,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(width: AppSpacing.s4),
-                                  Tooltip(
-                                    message: product.notificationsEnabled
-                                        ? l10n.disableNotifications
-                                        : l10n.enableNotifications,
-                                    child: IconButton(
-                                      onPressed: () => _toggleNotifications(
-                                        product,
-                                        !product.notificationsEnabled,
-                                      ),
-                                      padding: EdgeInsets.zero,
-                                      constraints:
-                                          const BoxConstraints.tightFor(
-                                            width: AppSizes.bellButtonSize,
-                                            height: AppSizes.bellButtonSize,
-                                          ),
-                                      iconSize: AppSizes.bellIconSize,
-                                      icon: Transform.rotate(
-                                        angle: AppSizes.bellTiltRadians,
-                                        child: _buildBellIcon(
-                                          active: product.notificationsEnabled,
-                                          tokens: tokens,
-                                          colorScheme: colorScheme,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/responsive_content.dart';
 import 'package:expirygo/core/theme/app_theme.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/services/product_photo_service.dart';
@@ -579,26 +580,284 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
       ),
       body: SafeArea(
         top: false,
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.s16),
-            children: [
-              if (!_isEditing) ...[
+        child: ResponsiveContent(
+          maxWidth: AppSizes.tabletFormWidth,
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.s16),
+              children: [
+                if (!_isEditing) ...[
+                  InkWell(
+                    onTap: _saving
+                        ? null
+                        : () => _openProductPicker(masterProducts),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
+                    child: InputDecorator(
+                      decoration: InputDecoration(labelText: l10n.addAsLabel),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              selectedMasterLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const Icon(Icons.arrow_drop_down_rounded),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (inheriting) ...[
+                    const SizedBox(height: AppSpacing.s6),
+                    Text(
+                      l10n.inheritProductHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.s16),
+                ],
+                Text(
+                  l10n.photoLabel,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                if (_photoPath != null) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    height: AppSizes.productPhotoHeight,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                      child: Image.file(
+                        File(_photoPath!),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Container(
+                          color: colorScheme.surfaceContainerHighest,
+                          child: Icon(
+                            Icons.broken_image_outlined,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                ],
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _saving || _photoBusy || inheriting
+                          ? null
+                          : () => _pickPhoto(ImageSource.gallery),
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: Text(l10n.photoGallery),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _saving || _photoBusy || inheriting
+                          ? null
+                          : () => _pickPhoto(ImageSource.camera),
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: Text(l10n.photoCamera),
+                    ),
+                    if (_photoPath != null)
+                      OutlinedButton.icon(
+                        onPressed: _saving || _photoBusy || inheriting
+                            ? null
+                            : () => setState(() => _photoPath = null),
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        label: Text(l10n.photoRemove),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                TextFormField(
+                  controller: _nameController,
+                  readOnly: inheriting,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
+                    labelText: l10n.productNameLabel,
+                    suffixIcon: IconButton(
+                      onPressed: _saving || inheriting
+                          ? null
+                          : () => _toggleVoiceInput(_VoiceField.name),
+                      tooltip: l10n.voiceInputTooltip,
+                      icon: Icon(
+                        _isListeningTo(_VoiceField.name)
+                            ? Icons.stop_circle_outlined
+                            : Icons.mic_rounded,
+                        color: _isListeningTo(_VoiceField.name)
+                            ? colorScheme.error
+                            : null,
+                      ),
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return l10n.nameRequired;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                TextFormField(
+                  controller: _batchController,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(labelText: l10n.batchLabel),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return l10n.batchRequired;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                TextFormField(
+                  controller: _barcodeController,
+                  readOnly: inheriting,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
+                    labelText: l10n.barcodeLabel,
+                    prefixIcon: const Icon(Icons.qr_code_2_rounded),
+                    suffixIcon: IconButton(
+                      onPressed: _saving || inheriting ? null : _scanBarcode,
+                      tooltip: l10n.scanBarcode,
+                      icon: const Icon(Icons.qr_code_scanner_rounded),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: l10n.categoryLabel,
+                    errorText: _categoryMissing ? l10n.categoryRequired : null,
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: selectedCategoryExists ? _categoryId : null,
+                      isExpanded: true,
+                      hint: Text(l10n.selectCategory),
+                      items: categories
+                          .map(
+                            (category) => DropdownMenuItem<String>(
+                              value: category.id,
+                              child: Row(
+                                children: [
+                                  CategoryIconBadge(
+                                    iconKey: category.iconKey,
+                                    colorValue: category.colorValue,
+                                    size: AppSizes.categoryDropdownIcon,
+                                  ),
+                                  const SizedBox(width: AppSpacing.s10),
+                                  Expanded(
+                                    child: Text(
+                                      categoryDisplayName(l10n, category),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: _saving || inheriting
+                          ? null
+                          : (value) => setState(() {
+                              _categoryId = value;
+                              _categoryMissing = false;
+                            }),
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _saving || inheriting ? null : _openCategories,
+                    icon: const Icon(Icons.category_rounded),
+                    label: Text(l10n.manageCategories),
+                  ),
+                ),
+                if (selectedCategory != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.s4),
+                    child: Text(
+                      l10n.categoryReminderSummary(
+                        selectedCategory.reminderDays,
+                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.s8),
                 InkWell(
-                  onTap: _saving
-                      ? null
-                      : () => _openProductPicker(masterProducts),
+                  onTap: _saving ? null : _pickManufactureDate,
                   borderRadius: BorderRadius.circular(AppRadii.sm),
                   child: InputDecorator(
-                    decoration: InputDecoration(labelText: l10n.addAsLabel),
+                    decoration: InputDecoration(
+                      labelText: l10n.manufactureDateLabel,
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_manufactureDate != null)
+                            IconButton(
+                              onPressed: _saving
+                                  ? null
+                                  : () => setState(() {
+                                      _manufactureDate = null;
+                                      _shelfLifeDaysController.clear();
+                                    }),
+                              tooltip: l10n.clearDate,
+                              icon: const Icon(Icons.clear_rounded),
+                            ),
+                          IconButton(
+                            onPressed: _saving
+                                ? null
+                                : () => _toggleVoiceInput(
+                                    _VoiceField.manufactureDate,
+                                  ),
+                            tooltip: l10n.manufactureVoiceTooltip,
+                            icon: Icon(
+                              _isListeningTo(_VoiceField.manufactureDate)
+                                  ? Icons.stop_circle_outlined
+                                  : Icons.mic_rounded,
+                              color: _isListeningTo(_VoiceField.manufactureDate)
+                                  ? colorScheme.error
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     child: Row(
                       children: [
+                        Icon(
+                          Icons.factory_outlined,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.s12),
                         Expanded(
                           child: Text(
-                            selectedMasterLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            _manufactureDate == null
+                                ? l10n.selectManufactureDate
+                                : l10n.manufacturedOn(
+                                    DateFormatter.formatDate(
+                                      _manufactureDate!,
+                                      dateFormat,
+                                      Localizations.localeOf(context)
+                                          .languageCode,
+                                    ),
+                                  ),
+                            style: _manufactureDate == null
+                                ? theme.textTheme.bodyLarge?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  )
+                                : theme.textTheme.bodyLarge,
                           ),
                         ),
                         const Icon(Icons.arrow_drop_down_rounded),
@@ -606,386 +865,139 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
                     ),
                   ),
                 ),
-                if (inheriting) ...[
-                  const SizedBox(height: AppSpacing.s6),
-                  Text(
-                    l10n.inheritProductHint,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
                 const SizedBox(height: AppSpacing.s16),
-              ],
-              Text(
-                l10n.photoLabel,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+                TextFormField(
+                  controller: _shelfLifeDaysController,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _applyShelfLifeToExpiry(),
+                  decoration: InputDecoration(
+                    labelText: l10n.shelfLifeLabel,
+                    helperText: l10n.shelfLifeHint,
+                    helperMaxLines: 2,
+                  ),
+                  validator: (value) {
+                    final text = value?.trim() ?? '';
+                    if (text.isEmpty) return null;
+                    final days = int.tryParse(text);
+                    if (days == null || days <= 0) {
+                      return l10n.shelfLifeInvalid;
+                    }
+                    if (_manufactureDate == null) {
+                      return l10n.shelfLifeNeedsManufacture;
+                    }
+                    return null;
+                  },
                 ),
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              if (_photoPath != null) ...[
-                SizedBox(
-                  width: double.infinity,
-                  height: AppSizes.productPhotoHeight,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadii.lg),
-                    child: Image.file(
-                      File(_photoPath!),
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        color: colorScheme.surfaceContainerHighest,
-                        child: Icon(
-                          Icons.broken_image_outlined,
-                          color: colorScheme.onSurfaceVariant,
+                const SizedBox(height: AppSpacing.s16),
+                InkWell(
+                  onTap: _saving ? null : _pickExpiryDate,
+                  borderRadius: BorderRadius.circular(AppRadii.sm),
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.expiryDateLabel,
+                      errorText: _expiryMissing
+                          ? l10n.expiryDateRequired
+                          : null,
+                      suffixIcon: IconButton(
+                        onPressed: _saving
+                            ? null
+                            : () => _toggleVoiceInput(_VoiceField.expiryDate),
+                        tooltip: l10n.expiryVoiceTooltip,
+                        icon: Icon(
+                          _isListeningTo(_VoiceField.expiryDate)
+                              ? Icons.stop_circle_outlined
+                              : Icons.mic_rounded,
+                          color: _isListeningTo(_VoiceField.expiryDate)
+                              ? colorScheme.error
+                              : null,
                         ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s8),
-              ],
-              Wrap(
-                spacing: AppSpacing.s8,
-                runSpacing: AppSpacing.s8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _saving || _photoBusy || inheriting
-                        ? null
-                        : () => _pickPhoto(ImageSource.gallery),
-                    icon: const Icon(Icons.photo_library_outlined),
-                    label: Text(l10n.photoGallery),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: _saving || _photoBusy || inheriting
-                        ? null
-                        : () => _pickPhoto(ImageSource.camera),
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    label: Text(l10n.photoCamera),
-                  ),
-                  if (_photoPath != null)
-                    OutlinedButton.icon(
-                      onPressed: _saving || _photoBusy || inheriting
-                          ? null
-                          : () => setState(() => _photoPath = null),
-                      icon: const Icon(Icons.delete_outline_rounded),
-                      label: Text(l10n.photoRemove),
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              TextFormField(
-                controller: _nameController,
-                readOnly: inheriting,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.productNameLabel,
-                  suffixIcon: IconButton(
-                    onPressed: _saving || inheriting
-                        ? null
-                        : () => _toggleVoiceInput(_VoiceField.name),
-                    tooltip: l10n.voiceInputTooltip,
-                    icon: Icon(
-                      _isListeningTo(_VoiceField.name)
-                          ? Icons.stop_circle_outlined
-                          : Icons.mic_rounded,
-                      color: _isListeningTo(_VoiceField.name)
-                          ? colorScheme.error
-                          : null,
-                    ),
-                  ),
-                ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return l10n.nameRequired;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              TextFormField(
-                controller: _batchController,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l10n.batchLabel),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return l10n.batchRequired;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              TextFormField(
-                controller: _barcodeController,
-                readOnly: inheriting,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.barcodeLabel,
-                  prefixIcon: const Icon(Icons.qr_code_2_rounded),
-                  suffixIcon: IconButton(
-                    onPressed: _saving || inheriting ? null : _scanBarcode,
-                    tooltip: l10n.scanBarcode,
-                    icon: const Icon(Icons.qr_code_scanner_rounded),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l10n.categoryLabel,
-                  errorText: _categoryMissing ? l10n.categoryRequired : null,
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: selectedCategoryExists ? _categoryId : null,
-                    isExpanded: true,
-                    hint: Text(l10n.selectCategory),
-                    items: categories
-                        .map(
-                          (category) => DropdownMenuItem<String>(
-                            value: category.id,
-                            child: Row(
-                              children: [
-                                CategoryIconBadge(
-                                  iconKey: category.iconKey,
-                                  colorValue: category.colorValue,
-                                  size: AppSizes.categoryDropdownIcon,
-                                ),
-                                const SizedBox(width: AppSpacing.s10),
-                                Expanded(
-                                  child: Text(
-                                    categoryDisplayName(l10n, category),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: _saving || inheriting
-                        ? null
-                        : (value) => setState(() {
-                            _categoryId = value;
-                            _categoryMissing = false;
-                          }),
-                  ),
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: _saving || inheriting ? null : _openCategories,
-                  icon: const Icon(Icons.category_rounded),
-                  label: Text(l10n.manageCategories),
-                ),
-              ),
-              if (selectedCategory != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.s4),
-                  child: Text(
-                    l10n.categoryReminderSummary(selectedCategory.reminderDays),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              const SizedBox(height: AppSpacing.s8),
-              InkWell(
-                onTap: _saving ? null : _pickManufactureDate,
-                borderRadius: BorderRadius.circular(AppRadii.sm),
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l10n.manufactureDateLabel,
-                    suffixIcon: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    child: Row(
                       children: [
-                        if (_manufactureDate != null)
-                          IconButton(
-                            onPressed: _saving
-                                ? null
-                                : () => setState(() {
-                                    _manufactureDate = null;
-                                    _shelfLifeDaysController.clear();
-                                  }),
-                            tooltip: l10n.clearDate,
-                            icon: const Icon(Icons.clear_rounded),
-                          ),
-                        IconButton(
-                          onPressed: _saving
-                              ? null
-                              : () => _toggleVoiceInput(
-                                  _VoiceField.manufactureDate,
-                                ),
-                          tooltip: l10n.manufactureVoiceTooltip,
-                          icon: Icon(
-                            _isListeningTo(_VoiceField.manufactureDate)
-                                ? Icons.stop_circle_outlined
-                                : Icons.mic_rounded,
-                            color: _isListeningTo(_VoiceField.manufactureDate)
-                                ? colorScheme.error
-                                : null,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.factory_outlined, color: colorScheme.primary),
-                      const SizedBox(width: AppSpacing.s12),
-                      Expanded(
-                        child: Text(
-                          _manufactureDate == null
-                              ? l10n.selectManufactureDate
-                              : l10n.manufacturedOn(
-                                  DateFormatter.formatDate(
-                                    _manufactureDate!,
+                        Icon(Icons.event_rounded, color: colorScheme.primary),
+                        const SizedBox(width: AppSpacing.s12),
+                        Expanded(
+                          child: Text(
+                            _expiryDate == null
+                                ? l10n.selectExpiryDate
+                                : DateFormatter.formatDate(
+                                    _expiryDate!,
                                     dateFormat,
                                     Localizations.localeOf(context)
                                         .languageCode,
                                   ),
-                                ),
-                          style: _manufactureDate == null
-                              ? theme.textTheme.bodyLarge?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                )
-                              : theme.textTheme.bodyLarge,
+                            style: _expiryDate == null
+                                ? theme.textTheme.bodyLarge?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  )
+                                : theme.textTheme.bodyLarge,
+                          ),
                         ),
-                      ),
-                      const Icon(Icons.arrow_drop_down_rounded),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              TextFormField(
-                controller: _shelfLifeDaysController,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => _applyShelfLifeToExpiry(),
-                decoration: InputDecoration(
-                  labelText: l10n.shelfLifeLabel,
-                  helperText: l10n.shelfLifeHint,
-                  helperMaxLines: 2,
-                ),
-                validator: (value) {
-                  final text = value?.trim() ?? '';
-                  if (text.isEmpty) return null;
-                  final days = int.tryParse(text);
-                  if (days == null || days <= 0) {
-                    return l10n.shelfLifeInvalid;
-                  }
-                  if (_manufactureDate == null) {
-                    return l10n.shelfLifeNeedsManufacture;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              InkWell(
-                onTap: _saving ? null : _pickExpiryDate,
-                borderRadius: BorderRadius.circular(AppRadii.sm),
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l10n.expiryDateLabel,
-                    errorText: _expiryMissing ? l10n.expiryDateRequired : null,
-                    suffixIcon: IconButton(
-                      onPressed: _saving
-                          ? null
-                          : () => _toggleVoiceInput(_VoiceField.expiryDate),
-                      tooltip: l10n.expiryVoiceTooltip,
-                      icon: Icon(
-                        _isListeningTo(_VoiceField.expiryDate)
-                            ? Icons.stop_circle_outlined
-                            : Icons.mic_rounded,
-                        color: _isListeningTo(_VoiceField.expiryDate)
-                            ? colorScheme.error
-                            : null,
-                      ),
+                        const Icon(Icons.arrow_drop_down_rounded),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.event_rounded, color: colorScheme.primary),
-                      const SizedBox(width: AppSpacing.s12),
-                      Expanded(
-                        child: Text(
-                          _expiryDate == null
-                              ? l10n.selectExpiryDate
-                              : DateFormatter.formatDate(
-                                  _expiryDate!,
-                                  dateFormat,
-                                  Localizations.localeOf(context).languageCode,
-                                ),
-                          style: _expiryDate == null
-                              ? theme.textTheme.bodyLarge?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                )
-                              : theme.textTheme.bodyLarge,
-                        ),
-                      ),
-                      const Icon(Icons.arrow_drop_down_rounded),
-                    ],
-                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              TextFormField(
-                controller: _quantityController,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l10n.quantityLabel),
-                validator: (value) {
-                  final text = value?.trim() ?? '';
-                  if (text.isEmpty) return null;
-                  final quantity = int.tryParse(text);
-                  if (quantity == null || quantity < 0) {
-                    return l10n.quantityInvalid;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              TextFormField(
-                controller: _locationController,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.locationLabel,
-                  hintText: l10n.locationHint,
-                  prefixIcon: const Icon(Icons.location_on_outlined),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              TextFormField(
-                controller: _notesController,
-                maxLines: 3,
-                decoration: InputDecoration(labelText: l10n.notesLabel),
-              ),
-              const SizedBox(height: AppSpacing.s24),
-              FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: _saving
-                    ? const SizedBox(
-                        width: AppSizes.spinnerSmall,
-                        height: AppSizes.spinnerSmall,
-                        child: CircularProgressIndicator(
-                          strokeWidth: AppSizes.spinnerStroke,
-                        ),
-                      )
-                    : const Icon(Icons.check_rounded),
-                label: Text(_saving ? l10n.saving : l10n.saveProduct),
-              ),
-              if (_saveError != null) ...[
                 const SizedBox(height: AppSpacing.s16),
-                Text(
-                  _saveError!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.error,
-                  ),
-                  textAlign: TextAlign.center,
+                TextFormField(
+                  controller: _quantityController,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(labelText: l10n.quantityLabel),
+                  validator: (value) {
+                    final text = value?.trim() ?? '';
+                    if (text.isEmpty) return null;
+                    final quantity = int.tryParse(text);
+                    if (quantity == null || quantity < 0) {
+                      return l10n.quantityInvalid;
+                    }
+                    return null;
+                  },
                 ),
+                const SizedBox(height: AppSpacing.s16),
+                TextFormField(
+                  controller: _locationController,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
+                    labelText: l10n.locationLabel,
+                    hintText: l10n.locationHint,
+                    prefixIcon: const Icon(Icons.location_on_outlined),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                TextFormField(
+                  controller: _notesController,
+                  maxLines: 3,
+                  decoration: InputDecoration(labelText: l10n.notesLabel),
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                FilledButton.icon(
+                  onPressed: _saving ? null : _save,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: AppSizes.spinnerSmall,
+                          height: AppSizes.spinnerSmall,
+                          child: CircularProgressIndicator(
+                            strokeWidth: AppSizes.spinnerStroke,
+                          ),
+                        )
+                      : const Icon(Icons.check_rounded),
+                  label: Text(_saving ? l10n.saving : l10n.saveProduct),
+                ),
+                if (_saveError != null) ...[
+                  const SizedBox(height: AppSpacing.s16),
+                  Text(
+                    _saveError!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.error,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

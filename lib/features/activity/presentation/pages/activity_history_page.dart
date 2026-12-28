@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:expirygo/features/activity/domain/entities/activity_entry.dart';
 import 'package:expirygo/features/activity/presentation/controllers/activity_controller.dart';
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/responsive_content.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/utils/date_formatter.dart';
@@ -90,75 +91,78 @@ class _ActivityHistoryPageState extends ConsumerState<ActivityHistoryPage> {
             ),
         ],
       ),
-      body: state.isLoading && state.entries.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : state.entries.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.s24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.history_rounded,
-                      size: AppSizes.emptyStateIcon,
-                      color: colorScheme.primary,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    Text(
-                      l10n.historyEmptyTitle,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
+      body: ResponsiveContent(
+        maxWidth: AppSizes.tabletFormWidth,
+        child: state.isLoading && state.entries.isEmpty
+            ? const Center(child: CircularProgressIndicator())
+            : state.entries.isEmpty
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.s24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.history_rounded,
+                        size: AppSizes.emptyStateIcon,
+                        color: colorScheme.primary,
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.s8),
-                    Text(
-                      l10n.historyEmptySubtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.s16),
-              itemCount: state.entries.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppSpacing.s10),
-              itemBuilder: (context, index) {
-                final entry = state.entries[index];
-                final qty = entry.quantityChange;
-                return Card(
-                  margin: EdgeInsets.zero,
-                  child: ListTile(
-                    leading: Icon(
-                      iconFor(entry.type),
-                      color: colorScheme.primary,
-                    ),
-                    title: Text(
-                      entry.productName,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    subtitle: Text(
-                      [
-                        labelFor(entry.type),
-                        if (qty != 0) qty > 0 ? '+$qty' : '$qty',
-                        DateFormatter.formatDateTime(
-                          entry.createdAt,
-                          dateFormat,
-                          Localizations.localeOf(context).languageCode,
+                      const SizedBox(height: AppSpacing.s16),
+                      Text(
+                        l10n.historyEmptyTitle,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
-                      ].join(' • '),
-                    ),
+                      ),
+                      const SizedBox(height: AppSpacing.s8),
+                      Text(
+                        l10n.historyEmptySubtitle,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
-                );
-              },
-            ),
+                ),
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.all(AppSpacing.s16),
+                itemCount: state.entries.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.s10),
+                itemBuilder: (context, index) {
+                  final entry = state.entries[index];
+                  final qty = entry.quantityChange;
+                  return Card(
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: Icon(
+                        iconFor(entry.type),
+                        color: colorScheme.primary,
+                      ),
+                      title: Text(
+                        entry.productName,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      subtitle: Text(
+                        [
+                          labelFor(entry.type),
+                          if (qty != 0) qty > 0 ? '+$qty' : '$qty',
+                          DateFormatter.formatDateTime(
+                            entry.createdAt,
+                            dateFormat,
+                            Localizations.localeOf(context).languageCode,
+                          ),
+                        ].join(' • '),
+                      ),
+                    ),
+                  );
+                },
+              ),
+      ),
     );
   }
 }

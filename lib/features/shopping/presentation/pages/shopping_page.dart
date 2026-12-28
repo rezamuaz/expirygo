@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/responsive_content.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/utils/date_formatter.dart';
@@ -513,148 +514,150 @@ class _ShoppingPageState extends ConsumerState<ShoppingPage> {
         label: Text(l10n.addShoppingItem),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            if (hasLowStock)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.s16,
-                  AppSpacing.s8,
-                  AppSpacing.s16,
-                  AppSpacing.s4,
+        child: ResponsiveContent(
+          child: Column(
+            children: [
+              if (hasLowStock)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s16,
+                    AppSpacing.s8,
+                    AppSpacing.s16,
+                    AppSpacing.s4,
+                  ),
+                  child: OutlinedButton.icon(
+                    onPressed: _addLowStock,
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: Text(l10n.addLowStockButton),
+                  ),
                 ),
-                child: OutlinedButton.icon(
-                  onPressed: _addLowStock,
-                  icon: const Icon(Icons.auto_awesome_rounded),
-                  label: Text(l10n.addLowStockButton),
-                ),
-              ),
-            Expanded(
-              child: state.isLoading && state.items.isEmpty
-                  ? const Center(child: CircularProgressIndicator())
-                  : state.items.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.s24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.shopping_cart_outlined,
-                              size: AppSizes.emptyStateIcon,
-                              color: colorScheme.primary,
-                            ),
-                            const SizedBox(height: AppSpacing.s16),
-                            Text(
-                              l10n.shoppingEmptyTitle,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w600,
+              Expanded(
+                child: state.isLoading && state.items.isEmpty
+                    ? const Center(child: CircularProgressIndicator())
+                    : state.items.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.s24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.shopping_cart_outlined,
+                                size: AppSizes.emptyStateIcon,
+                                color: colorScheme.primary,
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.s8),
-                            Text(
-                              l10n.shoppingEmptySubtitle,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.s16,
-                        AppSpacing.s8,
-                        AppSpacing.s16,
-                        AppSpacing.listBottom,
-                      ),
-                      itemCount: state.items.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: AppSpacing.s10),
-                      itemBuilder: (context, index) {
-                        final item = state.items[index];
-                        final linkedProduct = _productForItem(
-                          products,
-                          item.productId,
-                        );
-                        final subtitleParts = <String>[
-                          if (item.quantity != null)
-                            item.unit == null
-                                ? 'x${item.quantity}'
-                                : '${item.quantity} ${item.unit}',
-                          if (item.isRestock)
-                            l10n.restockRequestLabel
-                          else if (linkedProduct != null)
-                            l10n.shoppingLinkedProduct,
-                        ];
-                        return Card(
-                          margin: EdgeInsets.zero,
-                          child: ListTile(
-                            leading: Tooltip(
-                              message: item.isChecked
-                                  ? l10n.markedPurchased
-                                  : l10n.markPurchased,
-                              child: Checkbox(
-                                value: item.isChecked,
-                                onChanged: (value) {
-                                  if (item.id != null && value != null) {
-                                    controller.toggle(item.id!, value);
-                                  }
-                                },
-                              ),
-                            ),
-                            title: Text(
-                              item.name,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                decoration: item.isChecked
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                              ),
-                            ),
-                            subtitle: subtitleParts.isEmpty
-                                ? null
-                                : Text(subtitleParts.join(' • ')),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (linkedProduct != null && item.isRestock)
-                                  IconButton(
-                                    onPressed: () =>
-                                        _approveRestock(item, linkedProduct),
-                                    tooltip: l10n.approveRestockTitle,
-                                    icon: const Icon(
-                                      Icons.check_circle_outline_rounded,
-                                    ),
-                                  )
-                                else if (linkedProduct != null)
-                                  IconButton(
-                                    onPressed: () =>
-                                        _restockItem(item, linkedProduct),
-                                    tooltip: l10n.restockTitle,
-                                    icon: const Icon(
-                                      Icons.inventory_2_outlined,
-                                    ),
-                                  ),
-                                IconButton(
-                                  onPressed: item.id == null
-                                      ? null
-                                      : () => controller.delete(item.id!),
-                                  tooltip: l10n.delete,
-                                  icon: const Icon(
-                                    Icons.delete_outline_rounded,
-                                  ),
+                              const SizedBox(height: AppSpacing.s16),
+                              Text(
+                                l10n.shoppingEmptyTitle,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(height: AppSpacing.s8),
+                              Text(
+                                l10n.shoppingEmptySubtitle,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                           ),
-                        );
-                      },
-                    ),
-            ),
-          ],
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.s16,
+                          AppSpacing.s8,
+                          AppSpacing.s16,
+                          AppSpacing.listBottom,
+                        ),
+                        itemCount: state.items.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.s10),
+                        itemBuilder: (context, index) {
+                          final item = state.items[index];
+                          final linkedProduct = _productForItem(
+                            products,
+                            item.productId,
+                          );
+                          final subtitleParts = <String>[
+                            if (item.quantity != null)
+                              item.unit == null
+                                  ? 'x${item.quantity}'
+                                  : '${item.quantity} ${item.unit}',
+                            if (item.isRestock)
+                              l10n.restockRequestLabel
+                            else if (linkedProduct != null)
+                              l10n.shoppingLinkedProduct,
+                          ];
+                          return Card(
+                            margin: EdgeInsets.zero,
+                            child: ListTile(
+                              leading: Tooltip(
+                                message: item.isChecked
+                                    ? l10n.markedPurchased
+                                    : l10n.markPurchased,
+                                child: Checkbox(
+                                  value: item.isChecked,
+                                  onChanged: (value) {
+                                    if (item.id != null && value != null) {
+                                      controller.toggle(item.id!, value);
+                                    }
+                                  },
+                                ),
+                              ),
+                              title: Text(
+                                item.name,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  decoration: item.isChecked
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                              subtitle: subtitleParts.isEmpty
+                                  ? null
+                                  : Text(subtitleParts.join(' • ')),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (linkedProduct != null && item.isRestock)
+                                    IconButton(
+                                      onPressed: () =>
+                                          _approveRestock(item, linkedProduct),
+                                      tooltip: l10n.approveRestockTitle,
+                                      icon: const Icon(
+                                        Icons.check_circle_outline_rounded,
+                                      ),
+                                    )
+                                  else if (linkedProduct != null)
+                                    IconButton(
+                                      onPressed: () =>
+                                          _restockItem(item, linkedProduct),
+                                      tooltip: l10n.restockTitle,
+                                      icon: const Icon(
+                                        Icons.inventory_2_outlined,
+                                      ),
+                                    ),
+                                  IconButton(
+                                    onPressed: item.id == null
+                                        ? null
+                                        : () => controller.delete(item.id!),
+                                    tooltip: l10n.delete,
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

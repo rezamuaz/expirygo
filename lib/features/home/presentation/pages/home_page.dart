@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/responsive_content.dart';
 import 'package:expirygo/core/widgets/brand_logo.dart';
 import 'package:expirygo/core/theme/app_theme.dart';
 import 'package:expirygo/core/theme/theme_style.dart';
@@ -325,334 +326,338 @@ class _HomePageState extends ConsumerState<HomePage> {
         ],
       ),
       body: SafeArea(
-        child: productsState.isLoading && products.isEmpty
-            ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
-                onRefresh: _loadData,
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.s16,
-                    AppSpacing.s16,
-                    AppSpacing.s16,
-                    AppSpacing.s24,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _HomeEntrance(
-                        index: 0,
-                        child: Container(
-                          key: _heroKey,
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(AppSpacing.s20),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [heroStart, heroEnd],
-                            ),
-                            borderRadius: BorderRadius.circular(AppRadii.lg),
-                            boxShadow: [
-                              BoxShadow(
-                                color: heroStart.withValues(
-                                  alpha: isCozyDark ? 0.14 : 0.35,
-                                ),
-                                blurRadius: isCozyDark
-                                    ? AppSpacing.s10
-                                    : AppSpacing.s16,
-                                offset: const Offset(0, AppSpacing.s6),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.homeWelcome,
-                                      style: theme.textTheme.headlineSmall
-                                          ?.copyWith(
-                                            color: AppColors.white,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.s6),
-                                    Text(
-                                      l10n.homeSubtitle,
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            color: AppColors.whiteSoft,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.s12),
-                              Container(
-                                width: AppSizes.heroBadge,
-                                height: AppSizes.heroBadge,
-                                padding: const EdgeInsets.all(AppSpacing.s6),
-                                decoration: BoxDecoration(
-                                  color: AppColors.white,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadii.md,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.blackShadow,
-                                      blurRadius: AppSpacing.s8,
-                                      offset: const Offset(0, AppSpacing.s2),
-                                    ),
-                                  ],
-                                ),
-                                child: const BrandLogo(
-                                  text: false,
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.s20),
-                      _HomeEntrance(
-                        index: 1,
-                        child: Row(
-                          key: _statsKey,
-                          children: [
-                            Expanded(
-                              child: StatCard(
-                                label: l10n.statTotal,
-                                value: products.length,
-                                icon: Icons.inventory_2_outlined,
-                                background: colorScheme.primaryContainer,
-                                foreground: colorScheme.onPrimaryContainer,
-                                onTap: _openProducts,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.s10),
-                            Expanded(
-                              child: StatCard(
-                                label: l10n.statExpiring,
-                                value: expiring,
-                                icon: Icons.schedule_rounded,
-                                background: colorScheme.tertiaryContainer,
-                                foreground: colorScheme.onTertiaryContainer,
-                                onTap: () =>
-                                    _openStatus(ExpiryStatus.expiringSoon),
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.s10),
-                            Expanded(
-                              child: StatCard(
-                                label: l10n.statExpired,
-                                value: expired,
-                                icon: Icons.warning_amber_rounded,
-                                background: colorScheme.errorContainer,
-                                foreground: colorScheme.onErrorContainer,
-                                onTap: () => _openStatus(ExpiryStatus.expired),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.s16),
-                      _HomeEntrance(
-                        index: 2,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (products.isNotEmpty) ...[
-                              _DistributionBar(
-                                safe: safe,
-                                expiring: expiring,
-                                expired: expired,
-                              ),
-                              const SizedBox(height: AppSpacing.s10),
-                            ],
-                            Text(
-                              l10n.safeCountMessage(safe),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (upcoming.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.s24),
+        child: ResponsiveContent(
+          child: productsState.isLoading && products.isEmpty
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: _loadData,
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s16,
+                      AppSpacing.s16,
+                      AppSpacing.s24,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         _HomeEntrance(
-                          index: 3,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                l10n.upcomingExpiriesTitle,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                          index: 0,
+                          child: Container(
+                            key: _heroKey,
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(AppSpacing.s20),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [heroStart, heroEnd],
                               ),
-                              const SizedBox(height: AppSpacing.s10),
-                              ...upcoming.take(5).map((product) {
-                                final status = controller.statusFor(product);
-                                final category =
-                                    categoriesById[product.categoryId];
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: AppSpacing.s8,
+                              borderRadius: BorderRadius.circular(AppRadii.lg),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: heroStart.withValues(
+                                    alpha: isCozyDark ? 0.14 : 0.35,
                                   ),
-                                  child: Card(
-                                    margin: EdgeInsets.zero,
-                                    child: ListTile(
-                                      dense: true,
-                                      leading: CategoryIconBadge(
-                                        iconKey: category?.iconKey ?? 'other',
-                                        colorValue:
-                                            category?.colorValue ??
-                                            AppColors.categoryFallbackValue,
-                                        size: AppSizes.categoryBadgeIcon,
-                                      ),
-                                      title: Text(
-                                        product.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.titleSmall
+                                  blurRadius: isCozyDark
+                                      ? AppSpacing.s10
+                                      : AppSpacing.s16,
+                                  offset: const Offset(0, AppSpacing.s6),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        l10n.homeWelcome,
+                                        style: theme.textTheme.headlineSmall
                                             ?.copyWith(
-                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.white,
+                                              fontWeight: FontWeight.w800,
                                             ),
                                       ),
-                                      subtitle: Text(
-                                        '${product.batch} • '
-                                        '${DateFormatter.formatDate(product.expiryDate, dateFormat, Localizations.localeOf(context).languageCode)}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                      const SizedBox(height: AppSpacing.s6),
+                                      Text(
+                                        l10n.homeSubtitle,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: AppColors.whiteSoft,
+                                            ),
                                       ),
-                                      trailing: ExpiryStatusChip(
-                                        status: status,
-                                      ),
-                                      onTap: () => _openStatus(status),
-                                    ),
+                                    ],
                                   ),
-                                );
-                              }),
+                                ),
+                                const SizedBox(width: AppSpacing.s12),
+                                Container(
+                                  width: AppSizes.heroBadge,
+                                  height: AppSizes.heroBadge,
+                                  padding: const EdgeInsets.all(AppSpacing.s6),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.white,
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadii.md,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.blackShadow,
+                                        blurRadius: AppSpacing.s8,
+                                        offset: const Offset(0, AppSpacing.s2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const BrandLogo(
+                                    text: false,
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.s20),
+                        _HomeEntrance(
+                          index: 1,
+                          child: Row(
+                            key: _statsKey,
+                            children: [
+                              Expanded(
+                                child: StatCard(
+                                  label: l10n.statTotal,
+                                  value: products.length,
+                                  icon: Icons.inventory_2_outlined,
+                                  background: colorScheme.primaryContainer,
+                                  foreground: colorScheme.onPrimaryContainer,
+                                  onTap: _openProducts,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.s10),
+                              Expanded(
+                                child: StatCard(
+                                  label: l10n.statExpiring,
+                                  value: expiring,
+                                  icon: Icons.schedule_rounded,
+                                  background: colorScheme.tertiaryContainer,
+                                  foreground: colorScheme.onTertiaryContainer,
+                                  onTap: () =>
+                                      _openStatus(ExpiryStatus.expiringSoon),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.s10),
+                              Expanded(
+                                child: StatCard(
+                                  label: l10n.statExpired,
+                                  value: expired,
+                                  icon: Icons.warning_amber_rounded,
+                                  background: colorScheme.errorContainer,
+                                  foreground: colorScheme.onErrorContainer,
+                                  onTap: () =>
+                                      _openStatus(ExpiryStatus.expired),
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                      ],
-                      if (categoryStats.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.s16),
+                        _HomeEntrance(
+                          index: 2,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (products.isNotEmpty) ...[
+                                _DistributionBar(
+                                  safe: safe,
+                                  expiring: expiring,
+                                  expired: expired,
+                                ),
+                                const SizedBox(height: AppSpacing.s10),
+                              ],
+                              Text(
+                                l10n.safeCountMessage(safe),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (upcoming.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.s24),
+                          _HomeEntrance(
+                            index: 3,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  l10n.upcomingExpiriesTitle,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.s10),
+                                ...upcoming.take(5).map((product) {
+                                  final status = controller.statusFor(product);
+                                  final category =
+                                      categoriesById[product.categoryId];
+                                  return Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: AppSpacing.s8,
+                                    ),
+                                    child: Card(
+                                      margin: EdgeInsets.zero,
+                                      child: ListTile(
+                                        dense: true,
+                                        leading: CategoryIconBadge(
+                                          iconKey: category?.iconKey ?? 'other',
+                                          colorValue:
+                                              category?.colorValue ??
+                                              AppColors.categoryFallbackValue,
+                                          size: AppSizes.categoryBadgeIcon,
+                                        ),
+                                        title: Text(
+                                          product.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.titleSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                        subtitle: Text(
+                                          '${product.batch} • '
+                                          '${DateFormatter.formatDate(product.expiryDate, dateFormat, Localizations.localeOf(context).languageCode)}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        trailing: ExpiryStatusChip(
+                                          status: status,
+                                        ),
+                                        onTap: () => _openStatus(status),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ],
+                            ),
+                          ),
+                        ],
+                        if (categoryStats.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.s24),
+                          _HomeEntrance(
+                            index: 4,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  l10n.categoryStatsTitle,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.s10),
+                                SizedBox(
+                                  height: AppSizes.categoryStatHeight,
+                                  child: ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: categoryStats.length,
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(width: AppSpacing.s10),
+                                    itemBuilder: (context, index) {
+                                      final entry = categoryStats[index];
+                                      return _CategoryStatCard(
+                                        iconKey: entry.category.iconKey,
+                                        colorValue: entry.category.colorValue,
+                                        name: categoryDisplayName(
+                                          l10n,
+                                          entry.category,
+                                        ),
+                                        countLabel: l10n.categoryProductCount(
+                                          entry.count,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: AppSpacing.s24),
                         _HomeEntrance(
-                          index: 4,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                l10n.categoryStatsTitle,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.s10),
-                              SizedBox(
-                                height: AppSizes.categoryStatHeight,
-                                child: ListView.separated(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: categoryStats.length,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(width: AppSpacing.s10),
-                                  itemBuilder: (context, index) {
-                                    final entry = categoryStats[index];
-                                    return _CategoryStatCard(
-                                      iconKey: entry.category.iconKey,
-                                      colorValue: entry.category.colorValue,
-                                      name: categoryDisplayName(
-                                        l10n,
-                                        entry.category,
-                                      ),
-                                      countLabel: l10n.categoryProductCount(
-                                        entry.count,
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
+                          index: 5,
+                          child: Text(
+                            l10n.quickActions,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
+                        const SizedBox(height: AppSpacing.s10),
+                        _HomeEntrance(
+                          index: 6,
+                          child: _QuickActionCard(
+                            icon: Icons.inventory_2_rounded,
+                            color: colorScheme.primary,
+                            background: colorScheme.primaryContainer,
+                            title: l10n.myProducts,
+                            subtitle: l10n.myProductsSubtitle,
+                            onTap: _openProducts,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.s10),
+                        _HomeEntrance(
+                          index: 7,
+                          child: _QuickActionCard(
+                            icon: Icons.category_rounded,
+                            color: colorScheme.secondary,
+                            background: colorScheme.secondaryContainer,
+                            title: l10n.categoriesTitle,
+                            subtitle: l10n.categoriesSubtitle,
+                            onTap: _openCategories,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.s10),
+                        _HomeEntrance(
+                          index: 8,
+                          child: _QuickActionCard(
+                            icon: Icons.import_export_rounded,
+                            color: colorScheme.tertiary,
+                            background: colorScheme.tertiaryContainer,
+                            title: l10n.excelDataTitle,
+                            subtitle: l10n.excelDataSubtitle,
+                            onTap: _openExport,
+                          ),
+                        ),
+                        if (productsState.errorMessage != null) ...[
+                          const SizedBox(height: AppSpacing.s20),
+                          Text(
+                            productsState.errorMessage!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.error,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppSpacing.s8),
+                          Align(
+                            alignment: Alignment.center,
+                            child: FilledButton.icon(
+                              onPressed: _loadData,
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: Text(l10n.tryAgain),
+                            ),
+                          ),
+                        ],
                       ],
-                      const SizedBox(height: AppSpacing.s24),
-                      _HomeEntrance(
-                        index: 5,
-                        child: Text(
-                          l10n.quickActions,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.s10),
-                      _HomeEntrance(
-                        index: 6,
-                        child: _QuickActionCard(
-                          icon: Icons.inventory_2_rounded,
-                          color: colorScheme.primary,
-                          background: colorScheme.primaryContainer,
-                          title: l10n.myProducts,
-                          subtitle: l10n.myProductsSubtitle,
-                          onTap: _openProducts,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.s10),
-                      _HomeEntrance(
-                        index: 7,
-                        child: _QuickActionCard(
-                          icon: Icons.category_rounded,
-                          color: colorScheme.secondary,
-                          background: colorScheme.secondaryContainer,
-                          title: l10n.categoriesTitle,
-                          subtitle: l10n.categoriesSubtitle,
-                          onTap: _openCategories,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.s10),
-                      _HomeEntrance(
-                        index: 8,
-                        child: _QuickActionCard(
-                          icon: Icons.import_export_rounded,
-                          color: colorScheme.tertiary,
-                          background: colorScheme.tertiaryContainer,
-                          title: l10n.excelDataTitle,
-                          subtitle: l10n.excelDataSubtitle,
-                          onTap: _openExport,
-                        ),
-                      ),
-                      if (productsState.errorMessage != null) ...[
-                        const SizedBox(height: AppSpacing.s20),
-                        Text(
-                          productsState.errorMessage!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.error,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppSpacing.s8),
-                        Align(
-                          alignment: Alignment.center,
-                          child: FilledButton.icon(
-                            onPressed: _loadData,
-                            icon: const Icon(Icons.refresh_rounded),
-                            label: Text(l10n.tryAgain),
-                          ),
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
+        ),
       ),
     );
   }

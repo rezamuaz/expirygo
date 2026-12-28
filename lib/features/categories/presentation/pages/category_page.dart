@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/responsive_content.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/utils/coach_tour.dart';
 import 'package:expirygo/core/utils/date_format_controller.dart';
@@ -122,17 +123,14 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
         .where((item) => item.id != category.id)
         .toList();
     if (others.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.noReplacementCategory)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.noReplacementCategory)));
       return;
     }
     final reassignId = await showDialog<String>(
       context: context,
-      builder: (_) => _DeleteCategoryDialog(
-        category: category,
-        alternatives: others,
-      ),
+      builder: (_) =>
+          _DeleteCategoryDialog(category: category, alternatives: others),
     );
     if (reassignId == null || !mounted) return;
     await ref
@@ -176,11 +174,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
 
     await ref
         .read(categoriesControllerProvider.notifier)
-        .updateReminderDays(
-          category.id,
-          result.days,
-          result.secondaryDays,
-        );
+        .updateReminderDays(category.id, result.days, result.secondaryDays);
     if (!mounted) return;
     await _refreshCategoryEffects();
   }
@@ -211,131 +205,133 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
         label: Text(l10n.addCategory),
       ),
       body: SafeArea(
-        child: Builder(
-          builder: (context) {
-            if (state.isLoading && state.categories.isEmpty) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        child: ResponsiveContent(
+          child: Builder(
+            builder: (context) {
+              if (state.isLoading && state.categories.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-            if (state.errorMessage != null && state.categories.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.s24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.error_outline_rounded,
-                        size: AppSizes.errorIcon,
-                        color: colorScheme.error,
-                      ),
-                      const SizedBox(height: AppSpacing.s12),
-                      Text(state.errorMessage!, textAlign: TextAlign.center),
-                      const SizedBox(height: AppSpacing.s16),
-                      FilledButton.icon(
-                        onPressed: controller.load,
-                        icon: const Icon(Icons.refresh_rounded),
-                        label: Text(l10n.tryAgain),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-
-            if (state.categories.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.s24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.category_rounded,
-                        size: AppSizes.emptyStateIcon,
-                        color: colorScheme.primary,
-                      ),
-                      const SizedBox(height: AppSpacing.s16),
-                      Text(
-                        l10n.noCategoriesTitle,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.s8),
-                      Text(
-                        l10n.noCategoriesSubtitle,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-
-            return ListView.separated(
-              controller: _categoriesScrollController,
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s16,
-                AppSpacing.s8,
-                AppSpacing.s16,
-                AppSpacing.listBottom,
-              ),
-              itemCount: state.categories.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppSpacing.s10),
-              itemBuilder: (context, index) {
-                final category = state.categories[index];
-                return Card(
-                  key: index == 0 ? _firstCategoryKey : null,
-                  margin: EdgeInsets.zero,
-                  child: ListTile(
-                    onTap: () => _openEditCategory(category),
-                    leading: CategoryIconBadge(
-                      iconKey: category.iconKey,
-                      colorValue: category.colorValue,
-                    ),
-                    title: Text(
-                      categoryDisplayName(l10n, category),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.categoryReminderSummary(category.reminderDays),
-                    ),
-                    trailing: Row(
+              if (state.errorMessage != null && state.categories.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.s24),
+                    child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
-                          onPressed: () => _editReminderDays(category),
-                          tooltip: l10n.editReminderTooltip,
-                          icon: const Icon(Icons.timer_outlined),
+                        Icon(
+                          Icons.error_outline_rounded,
+                          size: AppSizes.errorIcon,
+                          color: colorScheme.error,
                         ),
-                        PopupMenuButton<String>(
-                          padding: EdgeInsets.zero,
-                          onSelected: (value) {
-                            if (value == 'delete') {
-                              _deleteCategory(category);
-                            }
-                          },
-                          itemBuilder: (context) => [
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text(l10n.delete),
-                            ),
-                          ],
+                        const SizedBox(height: AppSpacing.s12),
+                        Text(state.errorMessage!, textAlign: TextAlign.center),
+                        const SizedBox(height: AppSpacing.s16),
+                        FilledButton.icon(
+                          onPressed: controller.load,
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text(l10n.tryAgain),
                         ),
                       ],
                     ),
                   ),
                 );
-              },
-            );
-          },
+              }
+
+              if (state.categories.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.s24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.category_rounded,
+                          size: AppSizes.emptyStateIcon,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(height: AppSpacing.s16),
+                        Text(
+                          l10n.noCategoriesTitle,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.s8),
+                        Text(
+                          l10n.noCategoriesSubtitle,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              return ListView.separated(
+                controller: _categoriesScrollController,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s16,
+                  AppSpacing.s8,
+                  AppSpacing.s16,
+                  AppSpacing.listBottom,
+                ),
+                itemCount: state.categories.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.s10),
+                itemBuilder: (context, index) {
+                  final category = state.categories[index];
+                  return Card(
+                    key: index == 0 ? _firstCategoryKey : null,
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      onTap: () => _openEditCategory(category),
+                      leading: CategoryIconBadge(
+                        iconKey: category.iconKey,
+                        colorValue: category.colorValue,
+                      ),
+                      title: Text(
+                        categoryDisplayName(l10n, category),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(
+                        l10n.categoryReminderSummary(category.reminderDays),
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            onPressed: () => _editReminderDays(category),
+                            tooltip: l10n.editReminderTooltip,
+                            icon: const Icon(Icons.timer_outlined),
+                          ),
+                          PopupMenuButton<String>(
+                            padding: EdgeInsets.zero,
+                            onSelected: (value) {
+                              if (value == 'delete') {
+                                _deleteCategory(category);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text(l10n.delete),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -383,10 +379,12 @@ class _EditReminderDaysDialogState extends State<_EditReminderDaysDialog> {
     final l10n = context.l10n;
     final selectedDays = int.tryParse(_controller.text.trim());
     final secondaryText = _secondaryController.text.trim();
-    final secondaryDays =
-        secondaryText.isEmpty ? null : int.tryParse(secondaryText);
+    final secondaryDays = secondaryText.isEmpty
+        ? null
+        : int.tryParse(secondaryText);
     final validPrimary = selectedDays != null && selectedDays >= 1;
-    final validSecondary = secondaryText.isEmpty ||
+    final validSecondary =
+        secondaryText.isEmpty ||
         (secondaryDays != null &&
             secondaryDays >= 1 &&
             secondaryDays != selectedDays);
@@ -419,17 +417,14 @@ class _EditReminderDaysDialogState extends State<_EditReminderDaysDialog> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l10n.categoryReminderCustomLabel,
-                errorText: validPrimary
-                    ? null
-                    : l10n.categoryReminderInvalid,
+                errorText: validPrimary ? null : l10n.categoryReminderInvalid,
               ),
             ),
             const SizedBox(height: AppSpacing.s16),
             Text(
               l10n.secondaryReminderLabel,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.s8),
             Wrap(
@@ -446,9 +441,8 @@ class _EditReminderDaysDialogState extends State<_EditReminderDaysDialog> {
                   ChoiceChip(
                     label: Text(l10n.reminderDaysValue(days)),
                     selected: secondaryDays == days,
-                    onSelected: (_) => setState(
-                      () => _secondaryController.text = '$days',
-                    ),
+                    onSelected: (_) =>
+                        setState(() => _secondaryController.text = '$days'),
                   ),
               ],
             ),
@@ -474,9 +468,9 @@ class _EditReminderDaysDialogState extends State<_EditReminderDaysDialog> {
         ),
         FilledButton(
           onPressed: valid
-              ? () => Navigator.of(context).pop(
-                    (days: selectedDays, secondaryDays: secondaryDays),
-                  )
+              ? () =>
+                    Navigator.of(context)
+                        .pop((days: selectedDays, secondaryDays: secondaryDays))
               : null,
           child: Text(l10n.saveAction),
         ),
@@ -524,9 +518,7 @@ class _DeleteCategoryDialogState extends State<_DeleteCategoryDialog> {
           const SizedBox(height: AppSpacing.s16),
           DropdownButtonFormField<String>(
             initialValue: _reassignId,
-            decoration: InputDecoration(
-              labelText: l10n.reassignCategoryLabel,
-            ),
+            decoration: InputDecoration(labelText: l10n.reassignCategoryLabel),
             items: widget.alternatives
                 .map(
                   (category) => DropdownMenuItem(

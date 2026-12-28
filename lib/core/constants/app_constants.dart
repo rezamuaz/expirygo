@@ -62,6 +62,9 @@ class AppSpacing {
 
 class AppSizes {
   static const maxContentWidth = 420.0;
+  static const tabletContentWidth = 760.0;
+  static const tabletFormWidth = 640.0;
+  static const onboardingMaxWidth = 560.0;
   static const splashLogo = 104.0;
   static const splashLogoIcon = 56.0;
   static const splashWordmarkWidth = 220.0;
@@ -185,10 +188,10 @@ class ConstantKeys {
     'egg': 'assets/categories/egg.png',
     'other': 'assets/categories/other.png',
   };
-  static const logoIconAsset = 'logo/icon.svg';
-  static const logoTextAsset = 'logo/text.svg';
-  static const logoIconAssetCozy = 'logo/icon_cozy.svg';
-  static const logoTextAssetCozy = 'logo/text_cozy.svg';
+  static const logoIconAsset = 'assets/images/expirygo-icon.svg';
+  static const logoTextAsset = 'assets/images/expirygo-text.svg';
+  static const logoIconAssetCozy = 'assets/images/expirygo-icon-cozy.svg';
+  static const logoTextAssetCozy = 'assets/images/expirygo-text-cozy.svg';
   static const onboardingSeenKey = 'onboarding_seen';
   static const homeCoachSeenKey = 'home_coach_seen';
   static const themeModeKey = 'theme_mode';
