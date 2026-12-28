@@ -35,10 +35,11 @@ class GoogleSheetsRepository implements SpreadsheetRepository {
     String? shareEmail,
   }) async {
     final googleSignIn = await GoogleSignInService.instance();
-    final authorization = await googleSignIn.authorizationClient.authorizeScopes([
-      sheets.SheetsApi.spreadsheetsScope,
-      drive.DriveApi.driveScope,
-    ]);
+    final authorization = await googleSignIn.authorizationClient
+        .authorizeScopes([
+          sheets.SheetsApi.spreadsheetsScope,
+          drive.DriveApi.driveScope,
+        ]);
 
     final client = _BearerClient(authorization.accessToken);
     try {
@@ -82,13 +83,7 @@ class GoogleSheetsRepository implements SpreadsheetRepository {
       };
 
       final categoryRows = <List<Object?>>[
-        [
-          'Category ID',
-          'Category Name',
-          'Icon Key',
-          'Reminder Days',
-          'Color',
-        ],
+        ['Category ID', 'Category Name', 'Icon Key', 'Reminder Days', 'Color'],
         ...categories.map(
           (category) => <Object?>[
             category.id,
@@ -120,14 +115,14 @@ class GoogleSheetsRepository implements SpreadsheetRepository {
           final category = categoryById[product.categoryId];
           final status = category == null
               ? _calculateExpiryStatus(product.expiryDate)
-              : CalculateExpiryStatus(
-                  warningDays: category.reminderDays,
-                )(product.expiryDate);
+              : CalculateExpiryStatus(warningDays: category.reminderDays)(
+                  product.expiryDate,
+                );
           final categoryId = product.categoryId ?? '';
           final categoryLookup = categoryId.isEmpty
               ? ''
               : '=IFERROR(VLOOKUP(C$rowNumber,'
-                  '${ExportConfig.categoriesSheetName}!A:B,2,FALSE),"")';
+                    '${ExportConfig.categoriesSheetName}!A:B,2,FALSE),"")';
 
           return <Object?>[
             product.name,
@@ -164,11 +159,7 @@ class GoogleSheetsRepository implements SpreadsheetRepository {
       final email = shareEmail?.trim();
       if (email != null && email.isNotEmpty) {
         await driveApi.permissions.create(
-          drive.Permission(
-            type: 'user',
-            role: 'writer',
-            emailAddress: email,
-          ),
+          drive.Permission(type: 'user', role: 'writer', emailAddress: email),
           spreadsheetId,
           sendNotificationEmail: true,
         );
@@ -176,7 +167,8 @@ class GoogleSheetsRepository implements SpreadsheetRepository {
 
       return ExportResult(
         spreadsheetId: spreadsheetId,
-        spreadsheetUrl: created.spreadsheetUrl ??
+        spreadsheetUrl:
+            created.spreadsheetUrl ??
             'https://docs.google.com/spreadsheets/d/$spreadsheetId/edit',
       );
     } finally {

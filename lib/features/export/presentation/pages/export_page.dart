@@ -14,6 +14,7 @@ import 'package:expirygo/features/export/domain/entities/export_result.dart';
 import 'package:expirygo/features/export/presentation/controllers/export_controller.dart';
 import 'package:expirygo/features/export/presentation/controllers/import_controller.dart';
 import 'package:expirygo/features/products/presentation/controllers/products_controller.dart';
+import 'package:expirygo/features/shopping/presentation/controllers/shopping_controller.dart';
 
 class ExportPage extends ConsumerStatefulWidget {
   const ExportPage({super.key});
@@ -27,6 +28,15 @@ class _ExportPageState extends ConsumerState<ExportPage> {
   final _importKey = GlobalKey();
   final _templateKey = GlobalKey();
   final _exportScrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(shoppingControllerProvider.notifier).load();
+    });
+  }
 
   @override
   void dispose() {
@@ -101,6 +111,24 @@ class _ExportPageState extends ConsumerState<ExportPage> {
     await ref
         .read(exportControllerProvider.notifier)
         .exportProducts(products: products);
+    if (!mounted) return;
+
+    final result = ref.read(exportControllerProvider).result;
+    if (result?.filePath != null) {
+      await _shareResult(result!);
+    }
+    await requestInAppReview(ref);
+  }
+
+  Future<void> _exportShoppingList() async {
+    final items = ref
+        .read(shoppingControllerProvider)
+        .items
+        .where((item) => !item.isChecked)
+        .toList();
+    await ref
+        .read(exportControllerProvider.notifier)
+        .exportShoppingList(items: items);
     if (!mounted) return;
 
     final result = ref.read(exportControllerProvider).result;
@@ -192,6 +220,11 @@ class _ExportPageState extends ConsumerState<ExportPage> {
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
     final products = ref.watch(productsControllerProvider).products;
+    final uncheckedShoppingItems = ref
+        .watch(shoppingControllerProvider)
+        .items
+        .where((item) => !item.isChecked)
+        .toList();
     final exportState = ref.watch(exportControllerProvider);
     final importState = ref.watch(importControllerProvider);
     final result = exportState.result;
@@ -268,6 +301,51 @@ class _ExportPageState extends ConsumerState<ExportPage> {
                 const SizedBox(height: AppSpacing.s16),
                 Text(
                   l10n.exportNoProducts,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              const SizedBox(height: AppSpacing.s24),
+              Text(
+                l10n.exportShoppingExcelHeadline,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                l10n.excelShoppingExportCountMessage(
+                  uncheckedShoppingItems.length,
+                ),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              FilledButton.icon(
+                onPressed:
+                    uncheckedShoppingItems.isEmpty || exportState.isLoading
+                    ? null
+                    : _exportShoppingList,
+                icon: exportState.isLoading
+                    ? const SizedBox(
+                        width: AppSizes.spinnerSmall,
+                        height: AppSizes.spinnerSmall,
+                        child: CircularProgressIndicator(
+                          strokeWidth: AppSizes.spinnerStroke,
+                        ),
+                      )
+                    : const Icon(Icons.shopping_cart_checkout_rounded),
+                label: Text(l10n.exportShoppingExcelTitle),
+              ),
+              if (uncheckedShoppingItems.isEmpty) ...[
+                const SizedBox(height: AppSpacing.s16),
+                Text(
+                  l10n.exportNoShoppingItems,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

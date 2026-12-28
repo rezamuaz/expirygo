@@ -92,6 +92,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 final date = DateFormatter.formatDate(
                   notification.expiryDate,
                   dateFormat,
+                  Localizations.localeOf(context).languageCode,
                 );
                 final title = expired
                     ? l10n.notificationExpiredTitle
@@ -115,9 +116,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                       expired
                           ? Icons.warning_amber_rounded
                           : Icons.schedule_rounded,
-                      color: expired
-                          ? colorScheme.error
-                          : colorScheme.tertiary,
+                      color: expired ? colorScheme.error : colorScheme.tertiary,
                     ),
                     title: Text(
                       title,

@@ -165,7 +165,6 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
               textInputAction: TextInputAction.done,
               decoration: InputDecoration(
                 labelText: l10n.categoryNameLabel,
-                border: const OutlineInputBorder(),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -203,7 +202,6 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l10n.categoryReminderCustomLabel,
-                border: const OutlineInputBorder(),
               ),
               validator: (value) {
                 final days = int.tryParse(value?.trim() ?? '');
@@ -251,7 +249,6 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l10n.secondaryReminderLabel,
-                border: const OutlineInputBorder(),
               ),
               validator: (value) {
                 final text = value?.trim() ?? '';
@@ -297,7 +294,6 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
               decoration: InputDecoration(
                 labelText: l10n.categoryEmojiLabel,
                 hintText: l10n.categoryEmojiHint,
-                border: const OutlineInputBorder(),
               ),
               onChanged: (value) {
                 final text = value.trim();

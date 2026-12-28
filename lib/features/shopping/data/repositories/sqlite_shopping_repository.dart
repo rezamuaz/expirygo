@@ -28,7 +28,9 @@ class SqliteShoppingRepository implements ShoppingRepository {
       ShoppingItemModel(
         name: item.name,
         quantity: item.quantity,
+        unit: item.unit,
         productId: item.productId,
+        isRestock: item.isRestock,
         isChecked: item.isChecked,
         createdAt: item.createdAt,
       ),

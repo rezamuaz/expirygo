@@ -10,6 +10,7 @@ import 'core/l10n/locale_controller.dart';
 import 'core/services/in_app_review_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
+import 'core/theme/theme_style_controller.dart';
 import 'core/utils/date_format_controller.dart';
 import 'features/auth/presentation/pages/splash_page.dart';
 
@@ -29,6 +30,7 @@ class _ExpiryGoAppState extends ConsumerState<ExpiryGoApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       unawaited(ref.read(localeControllerProvider.notifier).load());
       unawaited(ref.read(themeControllerProvider.notifier).load());
+      unawaited(ref.read(themeStyleControllerProvider.notifier).load());
       unawaited(ref.read(dateFormatControllerProvider.notifier).load());
       try {
         await ref.read(inAppReviewServiceProvider).monitor();
@@ -40,6 +42,7 @@ class _ExpiryGoAppState extends ConsumerState<ExpiryGoApp> {
   Widget build(BuildContext context) {
     final locale = ref.watch(localeControllerProvider);
     final themeMode = ref.watch(themeControllerProvider);
+    final themeStyle = ref.watch(themeStyleControllerProvider);
 
     return MaterialApp(
       navigatorKey: _navigatorKey,
@@ -48,8 +51,8 @@ class _ExpiryGoAppState extends ConsumerState<ExpiryGoApp> {
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.forStyle(themeStyle, Brightness.light),
+      darkTheme: AppTheme.forStyle(themeStyle, Brightness.dark),
       themeMode: themeMode,
       builder: (context, child) {
         final content = child ?? const SizedBox.shrink();

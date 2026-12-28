@@ -24,9 +24,47 @@ class SqliteProductRepository implements ProductRepository {
   Future<Product> save(Product product) async {
     final model = ProductModel.fromEntity(product);
     if (product.id == null) {
-      final id = await _datasource.insert(model);
+      int productId;
+      if (product.productId != null) {
+        productId = product.productId!;
+        await _datasource.updateMasterProduct(
+          id: productId,
+          name: model.name,
+          categoryId: model.categoryId,
+          barcode: model.barcode,
+          photoPath: model.photoPath,
+        );
+      } else {
+        final existingId = await _datasource.findMasterProductId(
+          name: model.name,
+          categoryId: model.categoryId,
+          barcode: model.barcode,
+        );
+        if (existingId != null) {
+          productId = existingId;
+          await _datasource.updateMasterProduct(
+            id: productId,
+            name: model.name,
+            categoryId: model.categoryId,
+            barcode: model.barcode,
+            photoPath: model.photoPath,
+            preserveExistingNullable: true,
+          );
+        } else {
+          productId = await _datasource.createMasterProduct(
+            name: model.name,
+            categoryId: model.categoryId,
+            barcode: model.barcode,
+            photoPath: model.photoPath,
+            createdAt: model.createdAt.millisecondsSinceEpoch,
+          );
+        }
+      }
+
+      final batchId = await _datasource.insertBatch(model, productId);
       return Product(
-        id: id,
+        id: batchId,
+        productId: productId,
         name: product.name,
         batch: product.batch,
         categoryId: product.categoryId,
@@ -42,12 +80,20 @@ class SqliteProductRepository implements ProductRepository {
       );
     }
 
-    await _datasource.update(model);
+    final productId = product.productId;
+    if (productId != null) {
+      await _datasource.updateMasterProduct(
+        id: productId,
+        name: model.name,
+        categoryId: model.categoryId,
+        barcode: model.barcode,
+        photoPath: model.photoPath,
+      );
+    }
+    await _datasource.updateBatch(model);
     return product;
   }
 
   @override
-  Future<void> delete(int id) async {
-    await _datasource.delete(id);
-  }
+  Future<void> delete(int id) => _datasource.deleteBatch(id);
 }

@@ -21,9 +21,8 @@ class ImportState {
   final ExportResult? templateResult;
 }
 
-final importControllerProvider = NotifierProvider<ImportController, ImportState>(
-  ImportController.new,
-);
+final importControllerProvider =
+    NotifierProvider<ImportController, ImportState>(ImportController.new);
 
 class ImportController extends Notifier<ImportState> {
   @override
@@ -33,8 +32,9 @@ class ImportController extends Notifier<ImportState> {
     if (state.isLoading) return;
     state = const ImportState(isLoading: true);
     try {
-      final template =
-          await ref.read(excelImportRepositoryProvider).createTemplate();
+      final template = await ref
+          .read(excelImportRepositoryProvider)
+          .createTemplate();
       state = ImportState(templateResult: template);
     } catch (error) {
       state = ImportState(
@@ -47,10 +47,9 @@ class ImportController extends Notifier<ImportState> {
     if (state.isLoading) return null;
     state = const ImportState(isLoading: true);
     try {
-      final preview =
-          await ref.read(excelImportRepositoryProvider).previewProducts(
-                bytes: bytes,
-              );
+      final preview = await ref
+          .read(excelImportRepositoryProvider)
+          .previewProducts(bytes: bytes);
       state = const ImportState();
       return preview;
     } catch (error) {
@@ -65,12 +64,13 @@ class ImportController extends Notifier<ImportState> {
     if (state.isLoading) return;
     state = const ImportState(isLoading: true);
     try {
-      final result =
-          await ref.read(excelImportRepositoryProvider).importProducts(
-                bytes: bytes,
-              );
+      final result = await ref
+          .read(excelImportRepositoryProvider)
+          .importProducts(bytes: bytes);
       try {
-        await ref.read(activityRepositoryProvider).add(
+        await ref
+            .read(activityRepositoryProvider)
+            .add(
               ActivityEntry(
                 type: ActivityType.imported,
                 productName: 'Excel',

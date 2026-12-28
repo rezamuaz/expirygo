@@ -1034,4 +1034,137 @@ class AppLocalizationsId extends AppLocalizations {
   String barcodeAlreadyUsed(String name) {
     return 'Barcode sudah dipakai oleh $name';
   }
+
+  @override
+  String get voiceAddShoppingItem => 'Tambah belanja dengan suara';
+
+  @override
+  String get voiceShoppingItemInvalid =>
+      'Item tidak dikenali. Coba misalnya telur 2kg.';
+
+  @override
+  String get markPurchased => 'Tandai sudah dibeli';
+
+  @override
+  String get markedPurchased => 'Sudah dibeli';
+
+  @override
+  String shoppingItemAddedMessage(String name) {
+    return '$name ditambahkan';
+  }
+
+  @override
+  String get restockRequestLabel => 'Permintaan restok';
+
+  @override
+  String get restockAddToShoppingHint =>
+      'Permintaan restok dikirim ke Daftar Belanja untuk disetujui.';
+
+  @override
+  String get approveRestockTitle => 'Setujui restok';
+
+  @override
+  String get restockSameItem => 'Tambahkan ke produk yang sama';
+
+  @override
+  String get restockNewBatch => 'Buat produk baru dengan batch berbeda';
+
+  @override
+  String restockRequestAdded(String name) {
+    return 'Restok $name ditambahkan ke Daftar Belanja';
+  }
+
+  @override
+  String approveRestockMessage(String name, int quantity) {
+    return 'Terapkan restok untuk $name ($quantity)?';
+  }
+
+  @override
+  String get addAsLabel => 'Tambahkan sebagai';
+
+  @override
+  String get newProductOption => 'Produk baru';
+
+  @override
+  String get inheritProductHint =>
+      'Info produk (nama, kategori, barcode, foto) diwarisi dari produk terpilih. Isi hanya detail batch baru.';
+
+  @override
+  String get selectProductTitle => 'Pilih produk';
+
+  @override
+  String get searchProductHint => 'Cari nama produk atau barcode';
+
+  @override
+  String get noMatchingProducts => 'Tidak ada produk yang cocok';
+
+  @override
+  String get themeStyleLabel => 'Gaya tema';
+
+  @override
+  String get themeStyleCozy => 'Cozy Game';
+
+  @override
+  String get themeStyleModern => 'Modern Bisnis';
+
+  @override
+  String get qtyShort => 'Jml';
+
+  @override
+  String daysLeftPill(int days) {
+    return '$days hari lagi';
+  }
+
+  @override
+  String get moreOptions => 'Opsi lainnya';
+
+  @override
+  String get mfgShort => 'MFG';
+
+  @override
+  String get expShort => 'EXP';
+
+  @override
+  String get dateFormatDmmmYyyy => 'd MMM yyyy';
+
+  @override
+  String get dateFormatMmmDyyyy => 'MMM d, yyyy';
+
+  @override
+  String get restockSelectBatchTitle => 'Pilih batch';
+
+  @override
+  String restockSelectBatchMessage(String name) {
+    return 'Pilih batch yang akan direstok untuk $name';
+  }
+
+  @override
+  String get restockNewBatchOption => 'Batch baru';
+
+  @override
+  String get exportShoppingExcelTitle => 'Ekspor daftar belanja ke Excel';
+
+  @override
+  String get exportShoppingExcelHeadline =>
+      'Ekspor item daftar belanja yang belum ditandai sebagai file Excel';
+
+  @override
+  String excelShoppingExportCountMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count item belum ditandai akan diekspor ke file Excel.',
+      one: '1 item belum ditandai akan diekspor ke file Excel.',
+      zero: 'Tidak ada item daftar belanja yang belum ditandai.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportNoShoppingItems =>
+      'Tidak ada item daftar belanja yang belum ditandai untuk diekspor.';
+
+  @override
+  String get shoppingListEmptyExport =>
+      'Tidak ada item daftar belanja yang belum ditandai untuk diekspor.';
 }

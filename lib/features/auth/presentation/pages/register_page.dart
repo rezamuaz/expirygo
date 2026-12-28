@@ -118,7 +118,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           decoration: InputDecoration(
                             labelText: l10n.emailLabel,
                             prefixIcon: const Icon(Icons.mail_outline_rounded),
-                            border: const OutlineInputBorder(),
                           ),
                           validator: (value) {
                             final email = value?.trim() ?? '';
@@ -139,7 +138,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             labelText: l10n.passwordLabel,
                             prefixIcon:
                                 const Icon(Icons.lock_outline_rounded),
-                            border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
                               onPressed: () => setState(
                                 () => _obscurePassword = !_obscurePassword,
@@ -172,7 +170,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             labelText: l10n.confirmPasswordLabel,
                             prefixIcon:
                                 const Icon(Icons.lock_outline_rounded),
-                            border: const OutlineInputBorder(),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {

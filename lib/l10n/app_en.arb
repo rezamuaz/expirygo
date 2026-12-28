@@ -481,5 +481,86 @@
         "type": "String"
       }
     }
-  }
+  },
+  "voiceAddShoppingItem": "Add shopping item by voice",
+  "voiceShoppingItemInvalid": "Could not understand the item. Try e.g. telur 2kg.",
+  "markPurchased": "Mark as bought",
+  "markedPurchased": "Bought",
+  "shoppingItemAddedMessage": "Added {name}",
+  "@shoppingItemAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restockRequestLabel": "Restock request",
+  "restockAddToShoppingHint": "Restock requests go to the Shopping list for approval.",
+  "approveRestockTitle": "Approve restock",
+  "restockSameItem": "Add to the same product",
+  "restockNewBatch": "Create new product with a different batch",
+  "restockRequestAdded": "{name} restock added to the Shopping list",
+  "@restockRequestAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approveRestockMessage": "Apply restock for {name} ({quantity})?",
+  "@approveRestockMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "addAsLabel": "Add as",
+  "newProductOption": "New product",
+  "inheritProductHint": "Product info (name, category, barcode, photo) is inherited from the selected product. Fill only the new batch details.",
+  "selectProductTitle": "Select product",
+  "searchProductHint": "Search product name or barcode",
+  "noMatchingProducts": "No matching products",
+  "themeStyleLabel": "Theme style",
+  "themeStyleCozy": "Cozy Game",
+  "themeStyleModern": "Modern Business",
+  "qtyShort": "Qty",
+  "daysLeftPill": "{days, plural, =1{1 day left} other{{days} days left}}",
+  "@daysLeftPill": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "moreOptions": "More options",
+  "mfgShort": "MFG",
+  "expShort": "EXP",
+  "dateFormatDmmmYyyy": "d MMM yyyy",
+  "dateFormatMmmDyyyy": "MMM d, yyyy",
+  "restockSelectBatchTitle": "Select batch",
+  "restockSelectBatchMessage": "Choose which batch to restock for {name}",
+  "@restockSelectBatchMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restockNewBatchOption": "New batch",
+  "exportShoppingExcelTitle": "Export shopping list to Excel",
+  "exportShoppingExcelHeadline": "Export unmarked shopping items as an Excel file",
+  "excelShoppingExportCountMessage": "{count, plural, =0{No unmarked shopping items.} =1{1 unmarked item will be exported to an Excel file.} other{{count} unmarked items will be exported to an Excel file.}}",
+  "@excelShoppingExportCountMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportNoShoppingItems": "No unmarked shopping items to export.",
+  "shoppingListEmptyExport": "No unmarked shopping items to export."
 }

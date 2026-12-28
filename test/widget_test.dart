@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'package:expirygo/app.dart';
 import 'package:expirygo/core/database/app_database.dart';
@@ -23,15 +23,13 @@ class _FakeAuthRepository implements AuthRepository {
   Future<AuthSession> signInWithEmail({
     required String email,
     required String password,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<AuthSession> registerWithEmail({
     required String email,
     required String password,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<AuthSession> signInWithGoogle() => throw UnimplementedError();
@@ -64,7 +62,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(Image), findsWidgets);
+    expect(find.byType(SvgPicture), findsWidgets);
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();

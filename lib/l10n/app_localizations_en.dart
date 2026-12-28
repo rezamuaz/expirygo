@@ -1032,4 +1032,141 @@ class AppLocalizationsEn extends AppLocalizations {
   String barcodeAlreadyUsed(String name) {
     return 'Barcode is already used by $name';
   }
+
+  @override
+  String get voiceAddShoppingItem => 'Add shopping item by voice';
+
+  @override
+  String get voiceShoppingItemInvalid =>
+      'Could not understand the item. Try e.g. telur 2kg.';
+
+  @override
+  String get markPurchased => 'Mark as bought';
+
+  @override
+  String get markedPurchased => 'Bought';
+
+  @override
+  String shoppingItemAddedMessage(String name) {
+    return 'Added $name';
+  }
+
+  @override
+  String get restockRequestLabel => 'Restock request';
+
+  @override
+  String get restockAddToShoppingHint =>
+      'Restock requests go to the Shopping list for approval.';
+
+  @override
+  String get approveRestockTitle => 'Approve restock';
+
+  @override
+  String get restockSameItem => 'Add to the same product';
+
+  @override
+  String get restockNewBatch => 'Create new product with a different batch';
+
+  @override
+  String restockRequestAdded(String name) {
+    return '$name restock added to the Shopping list';
+  }
+
+  @override
+  String approveRestockMessage(String name, int quantity) {
+    return 'Apply restock for $name ($quantity)?';
+  }
+
+  @override
+  String get addAsLabel => 'Add as';
+
+  @override
+  String get newProductOption => 'New product';
+
+  @override
+  String get inheritProductHint =>
+      'Product info (name, category, barcode, photo) is inherited from the selected product. Fill only the new batch details.';
+
+  @override
+  String get selectProductTitle => 'Select product';
+
+  @override
+  String get searchProductHint => 'Search product name or barcode';
+
+  @override
+  String get noMatchingProducts => 'No matching products';
+
+  @override
+  String get themeStyleLabel => 'Theme style';
+
+  @override
+  String get themeStyleCozy => 'Cozy Game';
+
+  @override
+  String get themeStyleModern => 'Modern Business';
+
+  @override
+  String get qtyShort => 'Qty';
+
+  @override
+  String daysLeftPill(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreOptions => 'More options';
+
+  @override
+  String get mfgShort => 'MFG';
+
+  @override
+  String get expShort => 'EXP';
+
+  @override
+  String get dateFormatDmmmYyyy => 'd MMM yyyy';
+
+  @override
+  String get dateFormatMmmDyyyy => 'MMM d, yyyy';
+
+  @override
+  String get restockSelectBatchTitle => 'Select batch';
+
+  @override
+  String restockSelectBatchMessage(String name) {
+    return 'Choose which batch to restock for $name';
+  }
+
+  @override
+  String get restockNewBatchOption => 'New batch';
+
+  @override
+  String get exportShoppingExcelTitle => 'Export shopping list to Excel';
+
+  @override
+  String get exportShoppingExcelHeadline =>
+      'Export unmarked shopping items as an Excel file';
+
+  @override
+  String excelShoppingExportCountMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unmarked items will be exported to an Excel file.',
+      one: '1 unmarked item will be exported to an Excel file.',
+      zero: 'No unmarked shopping items.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportNoShoppingItems => 'No unmarked shopping items to export.';
+
+  @override
+  String get shoppingListEmptyExport => 'No unmarked shopping items to export.';
 }

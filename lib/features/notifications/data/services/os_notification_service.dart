@@ -40,7 +40,8 @@ class OsNotificationService {
 
     await _plugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.requestNotificationsPermission();
     _initialized = true;
   }
@@ -76,6 +77,7 @@ class OsNotificationService {
       final dateText = DateFormatter.formatDate(
         product.expiryDate,
         dateFormat,
+        languageCode,
       );
 
       Future<void> schedule({
@@ -88,11 +90,11 @@ class OsNotificationService {
             : (indonesian ? 'Segera kedaluwarsa' : 'Expiring soon');
         final body = type == NotificationType.expired
             ? (indonesian
-                ? '${product.name} (batch ${product.batch}) telah kedaluwarsa pada $dateText.'
-                : '${product.name} (batch ${product.batch}) expired on $dateText.')
+                  ? '${product.name} (batch ${product.batch}) telah kedaluwarsa pada $dateText.'
+                  : '${product.name} (batch ${product.batch}) expired on $dateText.')
             : (indonesian
-                ? '${product.name} (batch ${product.batch}) kedaluwarsa pada $dateText.'
-                : '${product.name} (batch ${product.batch}) expires on $dateText.');
+                  ? '${product.name} (batch ${product.batch}) kedaluwarsa pada $dateText.'
+                  : '${product.name} (batch ${product.batch}) expires on $dateText.');
 
         await _plugin.zonedSchedule(
           id: id,
@@ -103,8 +105,7 @@ class OsNotificationService {
             android: AndroidNotificationDetails(
               ConstantKeys.notificationChannelId,
               ConstantKeys.notificationChannelName,
-              channelDescription:
-                  ConstantKeys.notificationChannelDescription,
+              channelDescription: ConstantKeys.notificationChannelDescription,
               icon: 'ic_stat_expirygo',
               importance: Importance.high,
               priority: Priority.high,
@@ -118,10 +119,9 @@ class OsNotificationService {
 
       if (status == ExpiryStatus.expiringSoon) {
         final warningDays = warningDaysFor(product);
-        tz.TZDateTime? scheduledDate =
-            expiryDay.subtract(Duration(days: warningDays)).add(
-          const Duration(hours: 9),
-        );
+        tz.TZDateTime? scheduledDate = expiryDay
+            .subtract(Duration(days: warningDays))
+            .add(const Duration(hours: 9));
         if (!scheduledDate.isAfter(now)) {
           final expiryMorning = expiryDay.add(const Duration(hours: 9));
           scheduledDate = expiryMorning.isAfter(now) ? expiryMorning : null;
@@ -138,10 +138,9 @@ class OsNotificationService {
         if (secondaryDays != null &&
             secondaryDays >= 1 &&
             secondaryDays != warningDays) {
-          final secondaryDate =
-              expiryDay.subtract(Duration(days: secondaryDays)).add(
-            const Duration(hours: 9),
-          );
+          final secondaryDate = expiryDay
+              .subtract(Duration(days: secondaryDays))
+              .add(const Duration(hours: 9));
           if (secondaryDate.isAfter(now)) {
             await schedule(
               id: productId * 3 + 2,
@@ -151,8 +150,7 @@ class OsNotificationService {
           }
         }
       } else {
-        final scheduledDate =
-            expiryDay.add(const Duration(days: 1, hours: 9));
+        final scheduledDate = expiryDay.add(const Duration(days: 1, hours: 9));
         if (scheduledDate.isAfter(now)) {
           await schedule(
             id: productId * 3 + 1,

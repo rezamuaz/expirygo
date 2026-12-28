@@ -18,7 +18,7 @@ class ShoppingLocalDatasource {
   Future<List<ShoppingItemModel>> getAll() async {
     final database = await _open();
     final rows = await database.getAll(
-      'SELECT * FROM shopping_items ORDER BY is_checked ASC, created_at DESC',
+      'SELECT * FROM shopping_items ORDER BY mark ASC, created_at DESC',
     );
     return rows
         .map(
@@ -34,13 +34,15 @@ class ShoppingLocalDatasource {
     await database.writeTransaction((tx) async {
       await tx.execute(
         'INSERT INTO shopping_items '
-        '(name, quantity, product_id, is_checked, created_at) '
-        'VALUES (?, ?, ?, ?, ?)',
+        '(name, quantity, product_id, unit, mark, is_restock, created_at) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?)',
         [
           item.name,
           item.quantity,
           item.productId,
+          item.unit,
           item.isChecked ? 1 : 0,
+          item.isRestock ? 1 : 0,
           item.createdAt.millisecondsSinceEpoch,
         ],
       );
@@ -51,7 +53,7 @@ class ShoppingLocalDatasource {
     final database = await _open();
     await database.writeTransaction((tx) async {
       await tx.execute(
-        'UPDATE shopping_items SET is_checked = ? WHERE id = ?',
+        'UPDATE shopping_items SET mark = ? WHERE id = ?',
         [isChecked ? 1 : 0, id],
       );
     });
@@ -61,7 +63,7 @@ class ShoppingLocalDatasource {
     final database = await _open();
     await database.writeTransaction((tx) async {
       await tx.execute(
-        'UPDATE shopping_items SET is_checked = 1 WHERE product_id = ?',
+        'UPDATE shopping_items SET mark = 1 WHERE product_id = ?',
         [productId],
       );
     });

@@ -419,7 +419,6 @@ class _EditReminderDaysDialogState extends State<_EditReminderDaysDialog> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l10n.categoryReminderCustomLabel,
-                border: const OutlineInputBorder(),
                 errorText: validPrimary
                     ? null
                     : l10n.categoryReminderInvalid,
@@ -460,7 +459,6 @@ class _EditReminderDaysDialogState extends State<_EditReminderDaysDialog> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l10n.secondaryReminderLabel,
-                border: const OutlineInputBorder(),
                 errorText: validSecondary
                     ? null
                     : l10n.secondaryReminderInvalid,
@@ -528,7 +526,6 @@ class _DeleteCategoryDialogState extends State<_DeleteCategoryDialog> {
             initialValue: _reassignId,
             decoration: InputDecoration(
               labelText: l10n.reassignCategoryLabel,
-              border: const OutlineInputBorder(),
             ),
             items: widget.alternatives
                 .map(

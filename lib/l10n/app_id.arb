@@ -306,5 +306,55 @@
   "barcodeLabel": "Barcode / QR (opsional)",
   "scanBarcode": "Scan barcode / QR",
   "barcodeScanFailed": "Gagal membaca barcode",
-  "barcodeAlreadyUsed": "Barcode sudah dipakai oleh {name}"
+  "barcodeAlreadyUsed": "Barcode sudah dipakai oleh {name}",
+  "voiceAddShoppingItem": "Tambah belanja dengan suara",
+  "voiceShoppingItemInvalid": "Item tidak dikenali. Coba misalnya telur 2kg.",
+  "markPurchased": "Tandai sudah dibeli",
+  "markedPurchased": "Sudah dibeli",
+  "shoppingItemAddedMessage": "{name} ditambahkan",
+  "restockRequestAdded": "Restok {name} ditambahkan ke Daftar Belanja",
+  "restockRequestLabel": "Permintaan restok",
+  "restockAddToShoppingHint": "Permintaan restok dikirim ke Daftar Belanja untuk disetujui.",
+  "approveRestockTitle": "Setujui restok",
+  "approveRestockMessage": "Terapkan restok untuk {name} ({quantity})?",
+  "restockSameItem": "Tambahkan ke produk yang sama",
+  "restockNewBatch": "Buat produk baru dengan batch berbeda",
+  "addAsLabel": "Tambahkan sebagai",
+  "newProductOption": "Produk baru",
+  "inheritProductHint": "Info produk (nama, kategori, barcode, foto) diwarisi dari produk terpilih. Isi hanya detail batch baru.",
+  "selectProductTitle": "Pilih produk",
+  "searchProductHint": "Cari nama produk atau barcode",
+  "noMatchingProducts": "Tidak ada produk yang cocok",
+  "themeStyleLabel": "Gaya tema",
+  "themeStyleCozy": "Cozy Game",
+  "themeStyleModern": "Modern Bisnis",
+  "qtyShort": "Jml",
+  "daysLeftPill": "{days} hari lagi",
+  "moreOptions": "Opsi lainnya",
+  "mfgShort": "MFG",
+  "expShort": "EXP",
+  "dateFormatDmmmYyyy": "d MMM yyyy",
+  "dateFormatMmmDyyyy": "MMM d, yyyy",
+  "restockSelectBatchTitle": "Pilih batch",
+  "restockSelectBatchMessage": "Pilih batch yang akan direstok untuk {name}",
+  "@restockSelectBatchMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restockNewBatchOption": "Batch baru",
+  "exportShoppingExcelTitle": "Ekspor daftar belanja ke Excel",
+  "exportShoppingExcelHeadline": "Ekspor item daftar belanja yang belum ditandai sebagai file Excel",
+  "excelShoppingExportCountMessage": "{count, plural, =0{Tidak ada item daftar belanja yang belum ditandai.} =1{1 item belum ditandai akan diekspor ke file Excel.} other{{count} item belum ditandai akan diekspor ke file Excel.}}",
+  "@excelShoppingExportCountMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportNoShoppingItems": "Tidak ada item daftar belanja yang belum ditandai untuk diekspor.",
+  "shoppingListEmptyExport": "Tidak ada item daftar belanja yang belum ditandai untuk diekspor."
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/brand_logo.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/services/package_info_service.dart';
 import 'package:expirygo/core/widgets/language_toggle.dart';
@@ -73,9 +74,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final email = _emailController.text.trim();
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => RegisterPage(
-          initialEmail: email.isEmpty ? null : email,
-        ),
+        builder: (_) =>
+            RegisterPage(initialEmail: email.isEmpty ? null : email),
       ),
     );
   }
@@ -93,7 +93,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     //     authState.loadingProvider == AuthProviderType.proton;
     // final isGoogleLoading = authState.isLoading &&
     //     authState.loadingProvider == AuthProviderType.google;
-    final isEmailLoading = authState.isLoading &&
+    final isEmailLoading =
+        authState.isLoading &&
         authState.loadingProvider == AuthProviderType.email;
 
     return Scaffold(
@@ -107,8 +108,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   vertical: AppSpacing.s56,
                 ),
                 child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSizes.maxContentWidth,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -128,8 +130,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             ),
                           ],
                         ),
-                        child: Image.asset(
-                          ConstantKeys.logoIconAsset,
+                        child: const BrandLogo(
+                          text: false,
                           fit: BoxFit.contain,
                         ),
                       ),
@@ -165,7 +167,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 prefixIcon: const Icon(
                                   Icons.mail_outline_rounded,
                                 ),
-                                border: const OutlineInputBorder(),
                               ),
                               validator: (value) {
                                 final email = value?.trim() ?? '';
@@ -189,7 +190,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 prefixIcon: const Icon(
                                   Icons.lock_outline_rounded,
                                 ),
-                                border: const OutlineInputBorder(),
                                 suffixIcon: IconButton(
                                   onPressed: () => setState(
                                     () => _obscurePassword = !_obscurePassword,

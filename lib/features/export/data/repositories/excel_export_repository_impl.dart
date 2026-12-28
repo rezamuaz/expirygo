@@ -14,6 +14,7 @@ import 'package:expirygo/features/export/data/export_config.dart';
 import 'package:expirygo/features/export/domain/entities/export_result.dart';
 import 'package:expirygo/features/export/domain/repositories/excel_export_repository.dart';
 import 'package:expirygo/features/products/domain/entities/product.dart';
+import 'package:expirygo/features/shopping/domain/entities/shopping_item.dart';
 
 final excelExportRepositoryProvider = Provider<ExcelExportRepository>(
   (ref) => ExcelExportRepositoryImpl(
@@ -79,9 +80,9 @@ class ExcelExportRepositoryImpl implements ExcelExportRepository {
       final category = categoryById[product.categoryId];
       final status = category == null
           ? _calculateExpiryStatus(product.expiryDate)
-          : CalculateExpiryStatus(
-              warningDays: category.reminderDays,
-            )(product.expiryDate);
+          : CalculateExpiryStatus(warningDays: category.reminderDays)(
+              product.expiryDate,
+            );
       final categoryId = product.categoryId ?? '';
       final CellValue categoryLookup = categoryId.isEmpty
           ? TextCellValue('')
@@ -119,6 +120,49 @@ class ExcelExportRepositoryImpl implements ExcelExportRepository {
     final docsDirectory = await getApplicationDocumentsDirectory();
     final date = DateFormatter.formatIsoDate(DateTime.now());
     final fileName = 'expirygo_products_$date.xlsx';
+    final filePath = p.join(docsDirectory.path, fileName);
+    await File(filePath).writeAsBytes(bytes, flush: true);
+
+    return ExportResult(fileName: fileName, filePath: filePath);
+  }
+
+  @override
+  Future<ExportResult> exportShoppingList({
+    required List<ShoppingItem> items,
+  }) async {
+    final excel = Excel.createExcel();
+    final defaultSheet = excel.getDefaultSheet();
+    if (defaultSheet != null) {
+      excel.rename(defaultSheet, ExportConfig.shoppingSheetName);
+    }
+    final sheet = excel[ExportConfig.shoppingSheetName];
+    sheet.appendRow([
+      TextCellValue('Name'),
+      TextCellValue('Quantity'),
+      TextCellValue('Unit'),
+      TextCellValue('Type'),
+      TextCellValue('Created At'),
+    ]);
+    for (final item in items) {
+      sheet.appendRow([
+        TextCellValue(item.name),
+        item.quantity == null
+            ? TextCellValue('')
+            : IntCellValue(item.quantity!),
+        TextCellValue(item.unit ?? ''),
+        TextCellValue(item.isRestock ? 'Restock request' : 'Shopping item'),
+        TextCellValue(DateFormatter.formatIsoDate(item.createdAt)),
+      ]);
+    }
+
+    final bytes = excel.save();
+    if (bytes == null) {
+      throw StateError('Failed to create the Excel file.');
+    }
+
+    final docsDirectory = await getApplicationDocumentsDirectory();
+    final date = DateFormatter.formatIsoDate(DateTime.now());
+    final fileName = 'expirygo_shopping_list_$date.xlsx';
     final filePath = p.join(docsDirectory.path, fileName);
     await File(filePath).writeAsBytes(bytes, flush: true);
 

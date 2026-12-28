@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/brand_logo.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/services/app_lock_service.dart';
 import 'package:expirygo/features/shell/presentation/pages/app_shell_page.dart';
@@ -72,8 +73,8 @@ class _LockPageState extends ConsumerState<LockPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  ConstantKeys.logoIconAsset,
+                const BrandLogo(
+                  text: false,
                   width: AppSizes.logoIcon,
                   height: AppSizes.logoIcon,
                   fit: BoxFit.contain,

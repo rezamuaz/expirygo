@@ -1,6 +1,7 @@
 class Product {
   const Product({
     this.id,
+    this.productId,
     required this.name,
     required this.batch,
     this.categoryId,
@@ -16,6 +17,7 @@ class Product {
   });
 
   final int? id;
+  final int? productId;
   final String name;
   final String batch;
   final String? categoryId;

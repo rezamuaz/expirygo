@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/theme/app_theme.dart';
+import 'package:expirygo/core/theme/theme_style.dart';
 
 class StatCard extends StatelessWidget {
   const StatCard({
@@ -23,6 +25,17 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = AppTheme.tokensOf(context);
+    final colorScheme = theme.colorScheme;
+    final isCozyDark =
+        tokens.style == AppThemeStyle.cozy &&
+        theme.brightness == Brightness.dark;
+    final cardBackground = isCozyDark
+        ? Color.lerp(colorScheme.surfaceContainerHigh, background, 0.30)!
+        : background;
+    final cardBackgroundEnd = isCozyDark
+        ? Color.lerp(colorScheme.surfaceContainerHigh, background, 0.16)!
+        : background.withValues(alpha: 0.72);
 
     return GestureDetector(
       onTap: onTap,
@@ -31,17 +44,24 @@ class StatCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [background, background.withValues(alpha: 0.72)],
+            colors: [cardBackground, cardBackgroundEnd],
           ),
-          borderRadius: BorderRadius.circular(AppRadii.md),
-          border: Border.all(color: foreground.withValues(alpha: 0.12)),
-          boxShadow: [
-            BoxShadow(
-              color: background.withValues(alpha: 0.45),
-              blurRadius: AppSpacing.s10,
-              offset: const Offset(0, AppSpacing.s4),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          border: Border.all(
+            color: foreground.withValues(alpha: isCozyDark ? 0.14 : 0.2),
+            width: tokens.cardBorderWidth,
+          ),
+          boxShadow: tokens.cardElevation > 0
+              ? [
+                  BoxShadow(
+                    color: cardBackground.withValues(
+                      alpha: isCozyDark ? 0.16 : 0.45,
+                    ),
+                    blurRadius: AppSpacing.s10,
+                    offset: const Offset(0, AppSpacing.s4),
+                  ),
+                ]
+              : null,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(

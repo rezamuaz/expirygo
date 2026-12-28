@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/brand_logo.dart';
+import 'package:expirygo/core/theme/app_theme.dart';
+import 'package:expirygo/core/theme/theme_style.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/utils/coach_tour.dart';
 import 'package:expirygo/core/utils/date_format_controller.dart';
@@ -70,8 +73,9 @@ class _HomePageState extends ConsumerState<HomePage> {
           await _openQuickAddForm();
         }
       });
-      final shouldOpen =
-          await _widgetChannel.invokeMethod<bool>('getInitialAction');
+      final shouldOpen = await _widgetChannel.invokeMethod<bool>(
+        'getInitialAction',
+      );
       if (shouldOpen == true && mounted) {
         await _openQuickAddForm();
       }
@@ -228,6 +232,24 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final tokens = AppTheme.tokensOf(context);
+    final isCozyDark =
+        tokens.style == AppThemeStyle.cozy &&
+        theme.brightness == Brightness.dark;
+    final heroStart = isCozyDark
+        ? Color.lerp(
+            colorScheme.surfaceContainerHigh,
+            colorScheme.primary,
+            0.24,
+          )!
+        : colorScheme.primary;
+    final heroEnd = isCozyDark
+        ? Color.lerp(
+            colorScheme.surfaceContainerHigh,
+            colorScheme.tertiary,
+            0.18,
+          )!
+        : colorScheme.tertiary;
     final l10n = context.l10n;
     final productsState = ref.watch(productsControllerProvider);
     final categoriesState = ref.watch(categoriesControllerProvider);
@@ -242,8 +264,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final upcoming =
         products
             .where(
-              (product) =>
-                  controller.statusFor(product) != ExpiryStatus.safe,
+              (product) => controller.statusFor(product) != ExpiryStatus.safe,
             )
             .toList()
           ..sort((a, b) => a.expiryDate.compareTo(b.expiryDate));
@@ -275,12 +296,12 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Image.asset(
-          ConstantKeys.logoTextAsset,
+        title: BrandLogo(
+          text: true,
           width: AppSizes.appBarWordmarkWidth,
           height: AppSizes.appBarLogoHeight,
           fit: BoxFit.contain,
-          semanticLabel: l10n.appTitle,
+          semanticsLabel: l10n.appTitle,
         ),
         actions: [
           IconButton(
@@ -330,19 +351,18 @@ class _HomePageState extends ConsumerState<HomePage> {
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [
-                                colorScheme.primary,
-                                colorScheme.tertiary,
-                              ],
+                              colors: [heroStart, heroEnd],
                             ),
                             borderRadius: BorderRadius.circular(AppRadii.lg),
                             boxShadow: [
                               BoxShadow(
-                                color: colorScheme.primary.withValues(
-                                  alpha: 0.35,
+                                color: heroStart.withValues(
+                                  alpha: isCozyDark ? 0.14 : 0.35,
                                 ),
-                                blurRadius: AppSpacing.s16,
-                                offset: const Offset(0, AppSpacing.s8),
+                                blurRadius: isCozyDark
+                                    ? AppSpacing.s10
+                                    : AppSpacing.s16,
+                                offset: const Offset(0, AppSpacing.s6),
                               ),
                             ],
                           ),
@@ -389,8 +409,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     ),
                                   ],
                                 ),
-                                child: Image.asset(
-                                  ConstantKeys.logoIconAsset,
+                                child: const BrandLogo(
+                                  text: false,
                                   fit: BoxFit.contain,
                                 ),
                               ),
@@ -507,11 +527,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                                       ),
                                       subtitle: Text(
                                         '${product.batch} • '
-                                        '${DateFormatter.formatDate(product.expiryDate, dateFormat)}',
+                                        '${DateFormatter.formatDate(product.expiryDate, dateFormat, Localizations.localeOf(context).languageCode)}',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
-                                      trailing: ExpiryStatusChip(status: status),
+                                      trailing: ExpiryStatusChip(
+                                        status: status,
+                                      ),
                                       onTap: () => _openStatus(status),
                                     ),
                                   ),
@@ -695,15 +717,35 @@ class _CategoryStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = AppTheme.tokensOf(context);
     final color = Color(colorValue);
+    final isCozy = tokens.style == AppThemeStyle.cozy;
+    final cardBackground = isCozy
+        ? Color.lerp(theme.colorScheme.surfaceContainerLowest, color, 0.08)!
+        : Color.lerp(theme.colorScheme.surfaceContainerLowest, color, 0.06)!;
+    final borderColor = isCozy
+        ? color.withValues(alpha: 0.24)
+        : color.withValues(alpha: 0.18);
+    final shadowColor = isCozy
+        ? color.withValues(alpha: 0.08)
+        : color.withValues(alpha: 0.12);
 
     return Container(
       width: AppSizes.categoryStatWidth,
       padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
+        color: cardBackground,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: borderColor, width: tokens.cardBorderWidth),
+        boxShadow: tokens.cardElevation > 0
+            ? [
+                BoxShadow(
+                  color: shadowColor,
+                  blurRadius: AppSpacing.s8,
+                  offset: const Offset(0, AppSpacing.s2),
+                ),
+              ]
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -765,12 +807,37 @@ class _QuickActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final colorScheme = theme.colorScheme;
+    final tokens = AppTheme.tokensOf(context);
+    final isCozyDark =
+        tokens.style == AppThemeStyle.cozy &&
+        theme.brightness == Brightness.dark;
+    final cardBackground = isCozyDark
+        ? Color.lerp(colorScheme.surfaceContainerHigh, background, 0.24)!
+        : background.withValues(alpha: 0.65);
+    final iconColor = isCozyDark
+        ? Color.lerp(colorScheme.surfaceContainerHigh, color, 0.32)!
+        : color;
+    final radius = BorderRadius.circular(tokens.cardRadius);
+    final shape = RoundedRectangleBorder(
+      borderRadius: radius,
+      side: BorderSide(
+        color: isCozyDark
+            ? colorScheme.outline.withValues(alpha: 0.25)
+            : tokens.cardBorderColor,
+        width: tokens.cardBorderWidth,
+      ),
+    );
+
     return Material(
-      color: background.withValues(alpha: 0.55),
-      borderRadius: BorderRadius.circular(AppRadii.md),
+      color: cardBackground,
+      elevation: tokens.cardElevation,
+      shadowColor: colorScheme.shadow.withValues(alpha: 0.25),
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: radius,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s14),
           child: Row(
@@ -782,12 +849,23 @@ class _QuickActionCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [color, color.withValues(alpha: 0.65)],
+                    colors: [
+                      iconColor,
+                      isCozyDark
+                          ? Color.lerp(
+                              colorScheme.surfaceContainerHigh,
+                              color,
+                              0.12,
+                            )!
+                          : color.withValues(alpha: 0.65),
+                    ],
                   ),
                   borderRadius: BorderRadius.circular(AppRadii.md),
                   boxShadow: [
                     BoxShadow(
-                      color: color.withValues(alpha: 0.35),
+                      color: iconColor.withValues(
+                        alpha: isCozyDark ? 0.14 : 0.35,
+                      ),
                       blurRadius: AppSpacing.s8,
                       offset: const Offset(0, AppSpacing.s2),
                     ),

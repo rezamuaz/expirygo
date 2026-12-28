@@ -29,7 +29,7 @@ Packages for this project:
 | Sheets/Drive access | `googleapis` (`sheets_v4`, `drive_v3`) |
 | State management | `flutter_riverpod` (`ProviderScope` + `NotifierProvider`) |
 | Bottom navigation | `persistent_bottom_nav_bar_v2` |
-| Typography | `google_fonts` (`GoogleFonts.inter().fontFamily` in `AppTheme`) |
+| Typography | `google_fonts` (`GoogleFonts.nunito().fontFamily` in `AppTheme`, 2D cozy game style) |
 | Product photo picker/crop | `image_picker` + `image_cropper` |
 | Barcode / QR scanner | `ai_barcode_scanner` (wraps `mobile_scanner`) |
 | Local search/filter | in-memory filtering in `ProductsPage` |
@@ -118,8 +118,39 @@ Rules:
 
 ## Product & expiry domain rules
 
-- `Product` entity fields: `id`, `name`, `batch`, `categoryId`, `expiryDate` (store as ISO date /
-  epoch ms), optional `manufactureDate`, `quantity`, optional `location`, optional `barcode`, optional `photoPath`, optional `notes`, `createdAt`.
+- `Product` entity is a flattened view of one batch joined with its master product: `id` (batch
+  id), `productId` (master product id), `name`, `batch`, `categoryId`, `expiryDate` (store as ISO
+  date / epoch ms), optional `manufactureDate`, `quantity`, optional `location`, optional
+  `barcode`, optional `photoPath`, optional `notes`, `createdAt`.
+- **Schema (master + batches)**:
+  - `products` (master): `id`, `name`, `category_id`, `barcode`, `photo_path`, `created_at`
+    — shared product-level info; one row can own many batches.
+  - `product_batches`: `id`, `product_id` (references `products.id`), `batch`, `quantity`,
+    `expiry_date`, `manufacture_date`, `location`, `notifications_enabled`, `notes`,
+    `created_at` — per-batch stock/expiry info; indexes on `product_id` and `expiry_date`.
+  - `ProductLocalDatasource.getAll()` joins `product_batches b INNER JOIN products p` with
+    `b.id AS id, b.product_id, p.name, p.category_id, p.barcode, p.photo_path` plus batch fields.
+  - `SqliteProductRepository.save()`: when `id == null` (new batch), explicit `productId` is
+    reused (restock new-batch template), otherwise it reuses a master matched by barcode or
+    lower-case name+category (auto-links same product batches), updates master fields, and inserts
+    a new batch; when `id != null` it updates both master and batch.
+  - `ProductFormPage` (when creating, not editing) shows an **Add as / Tambahkan sebagai**
+    tappable selector that opens `_ProductMasterPickerDialog` (search field filtering master
+    products by name/barcode, `New product` option, list with photo thumbnail/barcode/selected
+    check) instead of a scrolling dropdown. Selecting an existing product sets
+    `_selectedMasterId`, fills `_nameController`, `_categoryId`, `_barcodeController`, and
+    `_photoPath` from the master, locks product-level fields/photo/barcode/category (read-only /
+    disabled) with `inheritProductHint`, and only batch fields stay editable; save passes
+    `productId: existing?.productId ?? _selectedMasterId`. Template from restock approval starts
+    with the template's `productId` selected. Switching to `New product` clears product-level
+    fields/photo and selected master id. `delete(id)` deletes the
+    batch and removes the master (and its photo in the controller) only when no batches remain.
+  - Legacy migration in `AppDatabase._migrateProducts`: if old single-table `products` exists
+    (has `expiry_date`/`batch`), it is renamed to `products_legacy` backup; new tables are created
+    and each old row becomes a batch under a master grouped by lower(name)+category+barcode;
+    `notifications.product_id` and `shopping_items.product_id` are remapped from old product ids
+    to new batch ids (both still semantically point to the batch id; restock new batch uses
+    `product.productId` master id).
 - **Barcode / QR scanner**: optional `barcode` stored in `products.barcode` (nullable TEXT migration).
   `ProductFormPage` has a `Barcode / QR (optional)` field with a scanner suffix button using
   `showAiBarcodeScanner(context)`, fills `capture.firstRawValue`, and shows a localized snackbar
@@ -160,14 +191,20 @@ Rules:
 - Existing categories (including defaults) can edit `reminder_days` from `CategoryPage` via the
   edit dialog; saving reloads categories/products and resyncs in-app + OS notifications.
 - Category icons are Material icon keys rendered with `CategoryIconBadge` (gradient, border,
-  shadow) for a game-style look; never hardcode icon/color in pages.
+  shadow) for a game-style look; never hardcode icon/color in pages. The 12 default icon keys
+  (`food`, `drink`, `kitchen`, `fresh`, `frozen`, `baby`, `health`, `cosmetic`, `cleaning`,
+  `pet`, `egg`, `other`) have illustrated cozy PNG assets in `assets/categories/` (processed from
+  `category-assets/` by removing the black background, trimming, and centering on 200x200
+  transparent PNGs) registered in pubspec and mapped in `ConstantKeys.categoryImageAssets`.
+  `CategoryIconBadge` uses `Image.asset(..., fit: BoxFit.contain)` with image padding scale
+  `AppSizes.categoryImagePaddingScale` when an asset exists; otherwise emoji or Material icon.
 - Custom categories can also use any user-typed emoji as the icon (`icon_key` stored as
   `emoji:<emoji>`), rendered as text inside the same badge.
-- `products` table columns: `id`, `name`, `batch`, `category_id`, `expiry_date`,
-  `manufacture_date`, `quantity`, `location`, `barcode`, `photo_path`, `notes`, `notifications_enabled`, `created_at`.
-  `location` is a nullable TEXT column (migration adds it) editable in `ProductFormPage`, shown
-  with a pin icon under batch on product cards, included in My Products search (name/batch/location),
-  and exported/imported via the `Location` Excel column.
+- Batch fields `location`, `barcode` (master), `photo_path` (master), `notifications_enabled`,
+  `notes`, `manufacture_date`, `quantity`, `expiry_date` are stored on the appropriate master /
+  batch table and exposed on the flattened `Product`. `location` is shown with a pin icon under
+  batch on product cards; search matches name/batch/barcode/location; Excel export/import include
+  Location and Barcode columns.
   Migration renames legacy `purchase_date` data into `manufacture_date`; `ProductModel.fromRow`
   falls back to `purchase_date` for old rows, and Excel import still accepts legacy
   `Purchase Date`/`Purchased Date` headers.
@@ -307,9 +344,31 @@ Rules:
 
 ## UI sizing & design tokens
 
-- Brand colors live in `AppColors`: `primary = #00969B` (teal, theme seed), `fresh = #52B700`
-  (green), `accent = #FF7A00` (orange), `background = #FFFFFF` (light surface). Theme derives
-  its harmonized palette from `AppColors.primary` via `ColorScheme.fromSeed`.
+- Brand colors live in `AppColors` for the **2D cozy game** theme: `primary = #C96F4A`
+  (terracotta seed), `fresh = #7BAE7F` (sage), `accent = #F2B35D` (honey), `background = #FFF6E6`
+  (cream), `surfaceLight = #FFFCF5`, `darkBackground = #251C17`, `splashStart = #2B211B`,
+  `splashEnd = #4B382C`, `cozyCocoa = #4A3428`. Theme derives its palette via
+  `ColorScheme.fromSeed(..., dynamicSchemeVariant: DynamicSchemeVariant.vibrant)`, uses Nunito
+  rounded typography, sticker-like cards with `outline` 2px border + soft shadow, pill
+  buttons/chips/FAB, filled rounded inputs (`AppRadii.input = 18`), colorful switch/checkbox
+  states, chunky outlined dialogs, floating rounded snackbars, and a warm cocoa bottom nav strip.
+  Android native splash color matches `#2B211B`. All form inputs use `AppShapes.inputBorder`
+  (radius `AppRadii.input` = 18) with theme filled/border states; custom cards (Home quick
+  actions/category stats/StatCard, Settings account card, My Products card with photo frame and
+  corner badge) use cozy thick outline `AppSizes.cardBorderWidth` + rounded corners + soft shadow.
+  All sizes use AppSizes/AppRadii.
+- **Theme style switcher**: `AppThemeStyle { cozy, modern }` + `AppPalette`/`AppPalettes`
+  (`core/theme/theme_style.dart`), persisted via `ThemeStyleController`
+  (`themeStyleControllerProvider`, key `theme_style`) and loaded in `ExpiryGoApp.initState`.
+  Settings shows `Theme style` ChoiceChips `Cozy Game`/`Modern Business`; `MaterialApp` uses
+  `AppTheme.forStyle(style, Brightness.light/dark)` with `themeMode` from `ThemeController`.
+  Cozy = terracotta/sage/honey cream palette, vibrant scheme, Nunito, pill buttons/inputs radius
+  18, thick 2px outlined cards/dialogs/nav strip, elevation 3; Modern = teal/white tonalSpot
+  scheme, Inter, rectangular rounded buttons (radius 14), inputs radius 14, thin 1px borders,
+  flat cards (elevation 0), subtle dialog/FAB elevation. `AppThemeTokens` ThemeExtension exposes
+  style/palette/cardBorderWidth/cardBorderColor/cardRadius/photoRadius/cardElevation/inputRadius
+  so custom cards (Home quick/category stats/StatCard, Settings account, My Products card/badge/
+  photo), bottom nav, splash palette, crop UI, and coach tour follow the selected style.
 
 - Never hardcode widget widths/heights, spacing/padding, border radii, icon/spinner sizes,
   durations, or colors inside pages/widgets.
@@ -394,14 +453,27 @@ Rules:
 - **Activity history**: `activity_log` table (`type`, `product_name`, `quantity_change`,
   `created_at`) + `ActivityController` + `ActivityHistoryPage` (newest first, clear with confirm).
   `ActivityType`: added, updated, deleted, used, restocked, imported.
-- **Shopping list**: `shopping_items` table (`name`, `quantity`, `product_id`, `is_checked`,
-  `created_at`; migration adds `product_id`) + `ShoppingController` + `ShoppingPage` (tab). Manual
+- **Shopping list**: `shopping_items` table (`name`, `quantity`, `product_id`, `unit`, `mark`,
+  `is_restock`, `created_at`; migrations add `product_id`/`unit`/`mark`/`is_restock` and copy
+  legacy `is_checked` into `mark`). `shopping_items.product_id` stores the **batch id**
+  (`Product.id`); restock new-batch template carries `product.productId` (master id). `mark` is the canonical bought flag (model falls back to `is_checked` for old rows);
+  UI checkbox has tooltips `Mark as bought`/`Bought`. + `ShoppingController` + `ShoppingPage` (tab). Manual
   add dialog (unlinked), checklist toggle/delete, "Add out-of-stock products" pulls products with
   `quantity <= 0` and stores their `product.id` (dedup by product id/name), linked items show
   "Linked to product" and a restock icon that opens a quantity dialog, calls
   `ProductsController.restock`, marks the shopping item checked and shows a snackbar.
-  Restocking a product from My Products calls `ShoppingController.markCheckedForProduct` so all
-  linked shopping items for that product are auto-checked. Share as text via `share_plus`.
+  Restocking a product from My Products does not immediately change stock: `_restock` adds a
+  pending request via `ShoppingController.addRestockRequest(product, amount)` (`is_restock = 1`),
+  shown as "Restock request" with an approve icon on ShoppingPage. Approving opens
+  `_approveRestock` choices: "Add to the same product" calls `ProductsController.restock` then
+  marks the request done; "Create new product with a different batch" opens `ProductFormPage`
+  with `template:` (name/category/quantity/location/barcode/photo/notes prefilled, batch/expiry
+  blank for a new batch), marks the request done after successful save. Regular linked out-of-stock
+  items keep the direct restock action. Share as text via `share_plus`.
+  Voice add uses the mic button in the shopping AppBar (`speech_to_text`, locale matched to the
+  active app language) and `ParseSpokenShoppingItem` (`domain/usecases/`): parses trailing or
+  leading quantity/unit (`telur 2kg`, `susu 1 liter`, `dua kg telur`, or name only), stores
+  `quantity` + `unit`, and shows a localized added/invalid snackbar.
 - **Second reminder milestone**: `CategoryFormPage` and the category reminder dialog accept an
   optional second reminder days value (`secondaryReminderDays`); validation rejects non-positive
   values or values equal to the primary threshold. Stored in `categories.reminder_days_secondary`.

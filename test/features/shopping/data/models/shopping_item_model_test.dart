@@ -9,15 +9,20 @@ void main() {
       'id': 3,
       'name': 'Telur',
       'quantity': 2,
+      'unit': 'kg',
       'product_id': 11,
-      'is_checked': 1,
+      'mark': 1,
+      'is_checked': 0,
+      'is_restock': 1,
       'created_at': createdAt.millisecondsSinceEpoch,
     });
 
     expect(model.id, 3);
     expect(model.name, 'Telur');
     expect(model.quantity, 2);
+    expect(model.unit, 'kg');
     expect(model.productId, 11);
+    expect(model.isRestock, isTrue);
     expect(model.isChecked, isTrue);
     expect(model.createdAt, createdAt);
 
@@ -25,6 +30,7 @@ void main() {
     expect(entity.name, 'Telur');
     expect(entity.isChecked, isTrue);
     expect(entity.quantity, 2);
+    expect(entity.unit, 'kg');
     expect(entity.productId, 11);
   });
 

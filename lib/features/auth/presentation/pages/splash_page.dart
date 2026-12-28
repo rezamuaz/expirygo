@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/widgets/brand_logo.dart';
+import 'package:expirygo/core/theme/app_theme.dart';
+import 'package:expirygo/core/theme/theme_style.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/services/app_lock_service.dart';
 import 'package:expirygo/features/auth/presentation/controllers/auth_controller.dart';
@@ -61,7 +64,19 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final tokens = AppTheme.tokensOf(context);
+    final palette = tokens.palette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isCozy = tokens.style == AppThemeStyle.cozy;
     final animate = !MediaQuery.of(context).disableAnimations;
+    final backgroundStart = isDark ? palette.splashStart : palette.background;
+    final backgroundEnd = isDark
+        ? palette.splashEnd
+        : Color.lerp(
+            palette.surfaceLight,
+            palette.primary,
+            isCozy ? 0.06 : 0.10,
+          )!;
 
     return Scaffold(
       body: Container(
@@ -70,7 +85,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.splashStart, AppColors.splashEnd],
+            colors: [backgroundStart, backgroundEnd],
           ),
         ),
         child: SafeArea(
@@ -85,19 +100,19 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(
-                      ConstantKeys.logoIconAsset,
+                    const BrandLogo(
+                      text: false,
                       width: AppSizes.splashLogo,
                       height: AppSizes.splashLogo,
                       fit: BoxFit.contain,
                     ),
                     const SizedBox(height: AppSpacing.s16),
-                    Image.asset(
-                      ConstantKeys.logoTextAsset,
+                    BrandLogo(
+                      text: true,
                       width: AppSizes.splashWordmarkWidth,
                       height: AppSizes.splashWordmarkHeight,
                       fit: BoxFit.contain,
-                      semanticLabel: l10n.appTitle,
+                      semanticsLabel: l10n.appTitle,
                     ),
                   ],
                 ),
@@ -109,18 +124,23 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                 animate: animate,
                 child: Text(
                   l10n.splashTagline,
-                  style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(color: AppColors.whiteSoft),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: isDark
+                        ? AppColors.whiteSoft
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
               const SizedBox(height: AppSpacing.s40),
-              const SizedBox(
+              SizedBox(
                 width: AppSizes.spinnerLarge,
                 height: AppSizes.spinnerLarge,
                 child: CircularProgressIndicator(
                   strokeWidth: AppSizes.splashSpinnerStroke,
-                  color: AppColors.white,
+                  color: isDark
+                      ? AppColors.white
+                      : Theme.of(context).colorScheme.primary,
                 ),
               ),
             ],

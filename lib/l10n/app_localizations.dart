@@ -1936,6 +1936,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Barcode is already used by {name}'**
   String barcodeAlreadyUsed(String name);
+
+  /// No description provided for @voiceAddShoppingItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add shopping item by voice'**
+  String get voiceAddShoppingItem;
+
+  /// No description provided for @voiceShoppingItemInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not understand the item. Try e.g. telur 2kg.'**
+  String get voiceShoppingItemInvalid;
+
+  /// No description provided for @markPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as bought'**
+  String get markPurchased;
+
+  /// No description provided for @markedPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get markedPurchased;
+
+  /// No description provided for @shoppingItemAddedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name}'**
+  String shoppingItemAddedMessage(String name);
+
+  /// No description provided for @restockRequestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock request'**
+  String get restockRequestLabel;
+
+  /// No description provided for @restockAddToShoppingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock requests go to the Shopping list for approval.'**
+  String get restockAddToShoppingHint;
+
+  /// No description provided for @approveRestockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve restock'**
+  String get approveRestockTitle;
+
+  /// No description provided for @restockSameItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the same product'**
+  String get restockSameItem;
+
+  /// No description provided for @restockNewBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new product with a different batch'**
+  String get restockNewBatch;
+
+  /// No description provided for @restockRequestAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} restock added to the Shopping list'**
+  String restockRequestAdded(String name);
+
+  /// No description provided for @approveRestockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply restock for {name} ({quantity})?'**
+  String approveRestockMessage(String name, int quantity);
+
+  /// No description provided for @addAsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as'**
+  String get addAsLabel;
+
+  /// No description provided for @newProductOption.
+  ///
+  /// In en, this message translates to:
+  /// **'New product'**
+  String get newProductOption;
+
+  /// No description provided for @inheritProductHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Product info (name, category, barcode, photo) is inherited from the selected product. Fill only the new batch details.'**
+  String get inheritProductHint;
+
+  /// No description provided for @selectProductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select product'**
+  String get selectProductTitle;
+
+  /// No description provided for @searchProductHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search product name or barcode'**
+  String get searchProductHint;
+
+  /// No description provided for @noMatchingProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching products'**
+  String get noMatchingProducts;
+
+  /// No description provided for @themeStyleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme style'**
+  String get themeStyleLabel;
+
+  /// No description provided for @themeStyleCozy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cozy Game'**
+  String get themeStyleCozy;
+
+  /// No description provided for @themeStyleModern.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern Business'**
+  String get themeStyleModern;
+
+  /// No description provided for @qtyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get qtyShort;
+
+  /// No description provided for @daysLeftPill.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day left} other{{days} days left}}'**
+  String daysLeftPill(int days);
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
+
+  /// No description provided for @mfgShort.
+  ///
+  /// In en, this message translates to:
+  /// **'MFG'**
+  String get mfgShort;
+
+  /// No description provided for @expShort.
+  ///
+  /// In en, this message translates to:
+  /// **'EXP'**
+  String get expShort;
+
+  /// No description provided for @dateFormatDmmmYyyy.
+  ///
+  /// In en, this message translates to:
+  /// **'d MMM yyyy'**
+  String get dateFormatDmmmYyyy;
+
+  /// No description provided for @dateFormatMmmDyyyy.
+  ///
+  /// In en, this message translates to:
+  /// **'MMM d, yyyy'**
+  String get dateFormatMmmDyyyy;
+
+  /// No description provided for @restockSelectBatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select batch'**
+  String get restockSelectBatchTitle;
+
+  /// No description provided for @restockSelectBatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which batch to restock for {name}'**
+  String restockSelectBatchMessage(String name);
+
+  /// No description provided for @restockNewBatchOption.
+  ///
+  /// In en, this message translates to:
+  /// **'New batch'**
+  String get restockNewBatchOption;
+
+  /// No description provided for @exportShoppingExcelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export shopping list to Excel'**
+  String get exportShoppingExcelTitle;
+
+  /// No description provided for @exportShoppingExcelHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Export unmarked shopping items as an Excel file'**
+  String get exportShoppingExcelHeadline;
+
+  /// No description provided for @excelShoppingExportCountMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No unmarked shopping items.} =1{1 unmarked item will be exported to an Excel file.} other{{count} unmarked items will be exported to an Excel file.}}'**
+  String excelShoppingExportCountMessage(int count);
+
+  /// No description provided for @exportNoShoppingItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No unmarked shopping items to export.'**
+  String get exportNoShoppingItems;
+
+  /// No description provided for @shoppingListEmptyExport.
+  ///
+  /// In en, this message translates to:
+  /// **'No unmarked shopping items to export.'**
+  String get shoppingListEmptyExport;
 }
 
 class _AppLocalizationsDelegate

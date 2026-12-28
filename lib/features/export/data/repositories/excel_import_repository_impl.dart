@@ -59,10 +59,42 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
     ]);
 
     final examples = <List<String>>[
-      ['Susu UHT', 'A1', 'Expiry example 7 days', '7', '6', 'Fridge', '8991234567890'],
-      ['Roti Tawar', 'B1', 'Expiry example 3 days', '3', '1', 'Bread box', '8991234567891'],
-      ['Sabun Cuci', 'C1', 'Expiry example 60 days', '60', '2', 'Laundry shelf', '8991234567892'],
-      ['Vitamin C', 'D1', 'Expiry example 30 days', '30', '1', 'Medicine box', '8991234567893'],
+      [
+        'Susu UHT',
+        'A1',
+        'Expiry example 7 days',
+        '7',
+        '6',
+        'Fridge',
+        '8991234567890',
+      ],
+      [
+        'Roti Tawar',
+        'B1',
+        'Expiry example 3 days',
+        '3',
+        '1',
+        'Bread box',
+        '8991234567891',
+      ],
+      [
+        'Sabun Cuci',
+        'C1',
+        'Expiry example 60 days',
+        '60',
+        '2',
+        'Laundry shelf',
+        '8991234567892',
+      ],
+      [
+        'Vitamin C',
+        'D1',
+        'Expiry example 30 days',
+        '30',
+        '1',
+        'Medicine box',
+        '8991234567893',
+      ],
     ];
 
     for (var i = 0; i < examples.length; i++) {
@@ -189,9 +221,7 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
     final notesColumn = findColumn(['Notes', 'Note']);
 
     if (nameColumn == null || expiryColumn == null) {
-      throw StateError(
-        'Template must have Name and Expiry Date columns.',
-      );
+      throw StateError('Template must have Name and Expiry Date columns.');
     }
 
     final parsedRows = <_ParsedRow>[];
@@ -256,8 +286,7 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
       if (idLower.isNotEmpty && category.id.toLowerCase() == idLower) {
         return category;
       }
-      if (nameLower.isNotEmpty &&
-          category.name.toLowerCase() == nameLower) {
+      if (nameLower.isNotEmpty && category.name.toLowerCase() == nameLower) {
         return category;
       }
     }
@@ -318,9 +347,11 @@ class ExcelImportRepositoryImpl implements ExcelImportRepository {
     if (value is DoubleCellValue &&
         value.value > 20000 &&
         value.value < 80000) {
-      final date = DateTime(1899, 12, 30).add(
-        Duration(days: value.value.floor()),
-      );
+      final date = DateTime(
+        1899,
+        12,
+        30,
+      ).add(Duration(days: value.value.floor()));
       return DateTime(date.year, date.month, date.day);
     }
     final text = _cellText(cell);

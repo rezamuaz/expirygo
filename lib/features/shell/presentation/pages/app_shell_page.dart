@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/theme/app_theme.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/features/home/presentation/pages/home_page.dart';
 import 'package:expirygo/features/products/presentation/pages/products_page.dart';
@@ -17,13 +18,17 @@ class AppShellPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
+    final tokens = AppTheme.tokensOf(context);
     final labelStyle =
         theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600) ??
         const TextStyle();
     final navBarDecoration = NavBarDecoration(
-      color: colorScheme.surface,
+      color: colorScheme.surfaceContainerLowest,
       border: Border(
-        top: BorderSide(color: colorScheme.outlineVariant),
+        top: BorderSide(
+          color: tokens.cardBorderColor,
+          width: tokens.cardBorderWidth,
+        ),
       ),
       borderRadius: BorderRadius.zero,
       padding: const EdgeInsets.symmetric(
@@ -44,7 +49,7 @@ class AppShellPage extends ConsumerWidget {
     }
 
     return PersistentTabView(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       navBarBuilder: (navBarConfig) => Style1BottomNavBar(
         navBarConfig: navBarConfig,
         navBarDecoration: navBarDecoration,

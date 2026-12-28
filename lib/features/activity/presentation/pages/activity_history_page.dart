@@ -93,68 +93,72 @@ class _ActivityHistoryPageState extends ConsumerState<ActivityHistoryPage> {
       body: state.isLoading && state.entries.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : state.entries.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.s24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.history_rounded,
-                          size: AppSizes.emptyStateIcon,
-                          color: colorScheme.primary,
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.s24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.history_rounded,
+                      size: AppSizes.emptyStateIcon,
+                      color: colorScheme.primary,
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    Text(
+                      l10n.historyEmptyTitle,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s8),
+                    Text(
+                      l10n.historyEmptySubtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(AppSpacing.s16),
+              itemCount: state.entries.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.s10),
+              itemBuilder: (context, index) {
+                final entry = state.entries[index];
+                final qty = entry.quantityChange;
+                return Card(
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: Icon(
+                      iconFor(entry.type),
+                      color: colorScheme.primary,
+                    ),
+                    title: Text(
+                      entry.productName,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      [
+                        labelFor(entry.type),
+                        if (qty != 0) qty > 0 ? '+$qty' : '$qty',
+                        DateFormatter.formatDateTime(
+                          entry.createdAt,
+                          dateFormat,
+                          Localizations.localeOf(context).languageCode,
                         ),
-                        const SizedBox(height: AppSpacing.s16),
-                        Text(
-                          l10n.historyEmptyTitle,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.s8),
-                        Text(
-                          l10n.historyEmptySubtitle,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+                      ].join(' • '),
                     ),
                   ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(AppSpacing.s16),
-                  itemCount: state.entries.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.s10),
-                  itemBuilder: (context, index) {
-                    final entry = state.entries[index];
-                    final qty = entry.quantityChange;
-                    return Card(
-                      margin: EdgeInsets.zero,
-                      child: ListTile(
-                        leading: Icon(
-                          iconFor(entry.type),
-                          color: colorScheme.primary,
-                        ),
-                        title: Text(
-                          entry.productName,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        subtitle: Text(
-                          [
-                            labelFor(entry.type),
-                            if (qty != 0) qty > 0 ? '+$qty' : '$qty',
-                            DateFormatter.formatDateTime(entry.createdAt, dateFormat),
-                          ].join(' • '),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                );
+              },
+            ),
     );
   }
 }

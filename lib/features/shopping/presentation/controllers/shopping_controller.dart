@@ -38,11 +38,16 @@ class ShoppingController extends Notifier<ShoppingState> {
     }
   }
 
-  Future<void> addItem(String name, {int? quantity}) async {
+  Future<void> addItem(
+    String name, {
+    int? quantity,
+    String? unit,
+  }) async {
     await ref.read(shoppingRepositoryProvider).add(
           ShoppingItem(
             name: name,
             quantity: quantity,
+            unit: unit,
             isChecked: false,
             createdAt: DateTime.now(),
           ),
@@ -91,6 +96,20 @@ class ShoppingController extends Notifier<ShoppingState> {
     }
     await load();
     return added;
+  }
+
+  Future<void> addRestockRequest(Product product, int amount) async {
+    await ref.read(shoppingRepositoryProvider).add(
+          ShoppingItem(
+            name: product.name,
+            quantity: amount,
+            productId: product.id,
+            isRestock: true,
+            isChecked: false,
+            createdAt: DateTime.now(),
+          ),
+        );
+    await load();
   }
 
   Future<void> markCheckedForProduct(int productId) async {

@@ -7,6 +7,7 @@ void main() {
   test('maps notificationsEnabled from row and preserves through entity', () {
     final model = ProductModel.fromRow({
       'id': 5,
+      'product_id': 42,
       'name': 'Susu UHT',
       'batch': 'A1',
       'category_id': 'default_drink',
@@ -22,17 +23,20 @@ void main() {
     });
 
     expect(model.notificationsEnabled, isFalse);
+    expect(model.productId, 42);
     expect(model.location, 'Fridge');
     expect(model.barcode, '8991234567890');
     expect(model.photoPath, '/docs/product_photos/photo.jpg');
     final entity = model.toEntity();
     expect(entity.notificationsEnabled, isFalse);
+    expect(entity.productId, 42);
     expect(entity.location, 'Fridge');
     expect(entity.barcode, '8991234567890');
     expect(entity.photoPath, '/docs/product_photos/photo.jpg');
 
     final roundTrip = ProductModel.fromEntity(entity);
     expect(roundTrip.notificationsEnabled, isFalse);
+    expect(roundTrip.productId, 42);
     expect(roundTrip.photoPath, '/docs/product_photos/photo.jpg');
     expect(roundTrip.barcode, '8991234567890');
   });

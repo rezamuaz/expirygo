@@ -11,6 +11,9 @@ import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/utils/date_formatter.dart';
 import 'package:expirygo/core/widgets/language_toggle.dart';
 import 'package:expirygo/core/theme/theme_controller.dart';
+import 'package:expirygo/core/theme/theme_style.dart';
+import 'package:expirygo/core/theme/theme_style_controller.dart';
+import 'package:expirygo/core/theme/app_theme.dart';
 import 'package:expirygo/features/activity/presentation/pages/activity_history_page.dart';
 import 'package:expirygo/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:expirygo/features/auth/presentation/pages/login_page.dart';
@@ -47,9 +50,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       final available = await service.isAvailable();
       if (!mounted) return;
       if (!available) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.fingerprintUnavailable)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.fingerprintUnavailable)));
         return;
       }
       final enabled = await service.enable(reason: l10n.fingerprintReason);
@@ -66,21 +68,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Future<void> _openFeedbackForm() async {
     final l10n = context.l10n;
     final languageCode = Localizations.localeOf(context).languageCode;
-    final rawUrl = (languageCode == 'id'
-            ? AppConstants.feedbackFormUrlId
-            : AppConstants.feedbackFormUrlEn)
-        .trim();
+    final rawUrl =
+        (languageCode == 'id'
+                ? AppConstants.feedbackFormUrlId
+                : AppConstants.feedbackFormUrlEn)
+            .trim();
     if (rawUrl.isEmpty || rawUrl.contains('REPLACE_WITH_YOUR')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.feedbackFormNotConfigured)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.feedbackFormNotConfigured)));
       return;
     }
     final uri = Uri.tryParse(rawUrl);
     if (uri == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.feedbackOpenFailed)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.feedbackOpenFailed)));
       return;
     }
     var launched = false;
@@ -88,9 +90,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {}
     if (!launched && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.feedbackOpenFailed)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.feedbackOpenFailed)));
     }
   }
 
@@ -130,6 +131,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final authState = ref.watch(authControllerProvider);
     final userEmail = authState.session?.email ?? '-';
     final themeMode = ref.watch(themeControllerProvider);
+    final themeStyle = ref.watch(themeStyleControllerProvider);
+    final tokens = AppTheme.tokensOf(context);
     final dateFormatStyle = ref.watch(dateFormatControllerProvider);
     final packageInfo = ref.watch(packageInfoProvider);
 
@@ -147,11 +150,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.s14),
               decoration: BoxDecoration(
-                color: colorScheme.secondaryContainer.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(AppRadii.md),
+                color: colorScheme.secondaryContainer.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(tokens.cardRadius),
                 border: Border.all(
-                  color: colorScheme.secondary.withValues(alpha: 0.25),
+                  color: tokens.cardBorderColor,
+                  width: tokens.cardBorderWidth,
                 ),
+                boxShadow: tokens.cardElevation > 0
+                    ? [
+                        BoxShadow(
+                          color: colorScheme.shadow.withValues(alpha: 0.2),
+                          blurRadius: AppSpacing.s10,
+                          offset: const Offset(0, AppSpacing.s4),
+                        ),
+                      ]
+                    : null,
               ),
               child: Row(
                 children: [
@@ -228,15 +241,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     .setThemeMode(selection.first);
               },
             ),
-            const SizedBox(height: AppSpacing.s8),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.languageLabel),
-              trailing: const LanguageToggle(),
-            ),
             const SizedBox(height: AppSpacing.s12),
             Text(
-              l10n.dateFormatLabel,
+              l10n.themeStyleLabel,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -247,27 +254,53 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               runSpacing: AppSpacing.s8,
               children: [
                 ChoiceChip(
-                  label: Text(l10n.dateFormatDmy),
-                  selected: dateFormatStyle == DateFormatStyle.dmy,
+                  label: Text(l10n.themeStyleCozy),
+                  selected: themeStyle == AppThemeStyle.cozy,
                   onSelected: (_) => ref
-                      .read(dateFormatControllerProvider.notifier)
-                      .setStyle(DateFormatStyle.dmy),
+                      .read(themeStyleControllerProvider.notifier)
+                      .setStyle(AppThemeStyle.cozy),
                 ),
                 ChoiceChip(
-                  label: Text(l10n.dateFormatMdy),
-                  selected: dateFormatStyle == DateFormatStyle.mdy,
+                  label: Text(l10n.themeStyleModern),
+                  selected: themeStyle == AppThemeStyle.modern,
                   onSelected: (_) => ref
-                      .read(dateFormatControllerProvider.notifier)
-                      .setStyle(DateFormatStyle.mdy),
-                ),
-                ChoiceChip(
-                  label: Text(l10n.dateFormatYmd),
-                  selected: dateFormatStyle == DateFormatStyle.ymd,
-                  onSelected: (_) => ref
-                      .read(dateFormatControllerProvider.notifier)
-                      .setStyle(DateFormatStyle.ymd),
+                      .read(themeStyleControllerProvider.notifier)
+                      .setStyle(AppThemeStyle.modern),
                 ),
               ],
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.languageLabel),
+              trailing: const LanguageToggle(),
+            ),
+            const SizedBox(height: AppSpacing.s12),
+            DropdownButtonFormField<DateFormatStyle>(
+              initialValue: dateFormatStyle,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.dateFormatLabel),
+              items: DateFormatStyle.values
+                  .map(
+                    (style) => DropdownMenuItem<DateFormatStyle>(
+                      value: style,
+                      child: Text(switch (style) {
+                        DateFormatStyle.dmy => l10n.dateFormatDmy,
+                        DateFormatStyle.mdy => l10n.dateFormatMdy,
+                        DateFormatStyle.ymd => l10n.dateFormatYmd,
+                        DateFormatStyle.dMmmYyyy => l10n.dateFormatDmmmYyyy,
+                        DateFormatStyle.mmmDyyyy => l10n.dateFormatMmmDyyyy,
+                      }),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (style) {
+                if (style != null) {
+                  ref
+                      .read(dateFormatControllerProvider.notifier)
+                      .setStyle(style);
+                }
+              },
             ),
             const SizedBox(height: AppSpacing.s8),
             SwitchListTile(
@@ -340,4 +373,3 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 }
-

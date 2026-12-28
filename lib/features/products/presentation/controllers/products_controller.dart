@@ -85,8 +85,16 @@ class ProductsController extends Notifier<ProductsState> {
   Future<void> delete(Product product) async {
     final id = product.id;
     if (id == null) return;
+    final hasOtherBatch = product.productId != null &&
+        state.products.any(
+          (item) =>
+              item.id != product.id &&
+              item.productId == product.productId,
+        );
     await ref.read(productRepositoryProvider).delete(id);
-    await ref.read(productPhotoServiceProvider).deletePhoto(product.photoPath);
+    if (!hasOtherBatch) {
+      await ref.read(productPhotoServiceProvider).deletePhoto(product.photoPath);
+    }
     await _record(
       ActivityType.deleted,
       product.name,
@@ -151,6 +159,7 @@ class ProductsController extends Notifier<ProductsState> {
   Product _copyWithQuantity(Product product, int? quantity) {
     return Product(
       id: product.id,
+      productId: product.productId,
       name: product.name,
       batch: product.batch,
       categoryId: product.categoryId,
@@ -169,6 +178,7 @@ class ProductsController extends Notifier<ProductsState> {
   Product _copyWithNotifications(Product product, bool enabled) {
     return Product(
       id: product.id,
+      productId: product.productId,
       name: product.name,
       batch: product.batch,
       categoryId: product.categoryId,

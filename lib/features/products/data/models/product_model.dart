@@ -3,6 +3,7 @@ import 'package:expirygo/features/products/domain/entities/product.dart';
 class ProductModel {
   const ProductModel({
     this.id,
+    this.productId,
     required this.name,
     required this.batch,
     this.categoryId,
@@ -18,6 +19,7 @@ class ProductModel {
   });
 
   final int? id;
+  final int? productId;
   final String name;
   final String batch;
   final String? categoryId;
@@ -34,6 +36,7 @@ class ProductModel {
   factory ProductModel.fromEntity(Product product) {
     return ProductModel(
       id: product.id,
+      productId: product.productId,
       name: product.name,
       batch: product.batch,
       categoryId: product.categoryId,
@@ -54,6 +57,7 @@ class ProductModel {
         (row['manufacture_date'] as int?) ?? (row['purchase_date'] as int?);
     return ProductModel(
       id: row['id'] as int?,
+      productId: row['product_id'] as int?,
       name: row['name'] as String,
       batch: (row['batch'] as String?) ?? '',
       categoryId: row['category_id'] as String?,
@@ -75,6 +79,7 @@ class ProductModel {
   Product toEntity() {
     return Product(
       id: id,
+      productId: productId,
       name: name,
       batch: batch,
       categoryId: categoryId,
