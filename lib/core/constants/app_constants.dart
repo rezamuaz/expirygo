@@ -2,9 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 class AppConstants {
   static const appName = 'ExpiryGo';
-  static const fDroidPackageId = 'com.rezamuaz.expirygo';
-  static const fdroidPackageUrl =
-      'https://f-droid.org/packages/$fDroidPackageId/';
   static const defaultBatch = '1';
   static const expiryWarningDays = 7;
   static const sessionInactivityDays = 30;

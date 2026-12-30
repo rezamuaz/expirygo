@@ -86,10 +86,14 @@ Coding guidance for this project lives in
 
 ## F-Droid submission
 
-This project is prepared for F-Droid (package id `com.rezamuaz.expirygo`, GPL-3.0-or-later). Fonts (Nunito & Inter, SIL OFL) are bundled in `assets/fonts` so no runtime Google Fonts network fetch occurs.
+This repository keeps Google Play and F-Droid builds on separate branches:
+- `main` / `play`: Google Play build (Google Sign-In, in-app review, Play update prompt)
+- `fdroid`: F-Droid build (no Google Play Services / Play Core dependencies, `--dart-define=FDROID=true`, metadata in `fdroid/metadata/`)
+
+Both branches use package id `com.rezamuaz.expirygo` and GPL-3.0-or-later. Fonts (Nunito & Inter, SIL OFL) are bundled in `assets/fonts` so no runtime Google Fonts network fetch occurs. Fonts (Nunito & Inter, SIL OFL) are bundled in `assets/fonts` so no runtime Google Fonts network fetch occurs.
 
 - Localized store metadata: `fastlane/metadata/android/en-US/` and `fastlane/metadata/android/id-ID/` (title, short/full description, changelog, icon, feature graphic).
 - Ready-to-copy fdroiddata recipe: `fdroid/metadata/com.rezamuaz.expirygo.yml`.
-- F-Droid build command uses `--dart-define=FDROID=true` to disable the Play Store update prompt. No Google Play Services / Play Core dependencies are included.
+- F-Droid build lives on the `fdroid` branch; it uses `--dart-define=FDROID=true` to disable the Play Store update prompt and contains no Google Play Services / Play Core dependencies.
 - Before submitting: bump/tag a release, replace `REPLACE_WITH_RELEASE_COMMIT_HASH` in the fdroiddata YAML with the full release commit hash, optionally add real phone screenshots under `fastlane/metadata/android/<locale>/images/phoneScreenshots/`, then fork `https://gitlab.com/fdroid/fdroiddata`, copy `fdroid/metadata/com.rezamuaz.expirygo.yml` to `metadata/`, and open a merge request on GitLab.
 - License: `LICENSE` (GNU GPL v3.0 or later). Confirm this license choice before submitting if a different FLOSS license is preferred.

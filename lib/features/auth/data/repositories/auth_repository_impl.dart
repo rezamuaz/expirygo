@@ -2,6 +2,7 @@ import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:expirygo/core/constants/app_constants.dart';
+import 'package:expirygo/core/services/google_sign_in_service.dart';
 import 'package:expirygo/features/auth/data/auth_config.dart';
 import 'package:expirygo/features/auth/data/datasources/auth_session_local_datasource.dart';
 import 'package:expirygo/features/auth/data/datasources/user_local_datasource.dart';
@@ -56,6 +57,14 @@ class AuthRepositoryImpl implements AuthRepository {
       idToken: response.idToken,
       expiresAt: response.accessTokenExpirationDateTime,
     );
+  }
+
+  @override
+  Future<AuthSession> signInWithGoogle() async {
+    final googleSignIn = await GoogleSignInService.instance();
+    final account = await googleSignIn.authenticate();
+
+    return AuthSession(idToken: account.authentication.idToken);
   }
 
   @override

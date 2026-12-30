@@ -724,7 +724,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rateApp => 'Rate on F-Droid';
+  String get rateApp => 'Rate app';
 
   @override
   String get navHome => 'Home';

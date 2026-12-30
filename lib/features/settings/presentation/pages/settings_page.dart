@@ -7,6 +7,7 @@ import 'package:expirygo/core/widgets/responsive_content.dart';
 import 'package:expirygo/core/l10n/l10n.dart';
 import 'package:expirygo/core/services/app_lock_service.dart';
 import 'package:expirygo/core/services/package_info_service.dart';
+import 'package:expirygo/core/services/in_app_review_service.dart';
 import 'package:expirygo/core/utils/date_format_controller.dart';
 import 'package:expirygo/core/utils/date_formatter.dart';
 import 'package:expirygo/core/widgets/language_toggle.dart';
@@ -63,14 +64,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         if (mounted) setState(() => _lockEnabled = false);
       } catch (_) {}
     }
-  }
-
-  Future<void> _openRateApp() async {
-    final uri = Uri.tryParse(AppConstants.fdroidPackageUrl);
-    if (uri == null) return;
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {}
   }
 
   Future<void> _openFeedbackForm() async {
@@ -364,7 +357,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 leading: const Icon(Icons.star_rounded),
                 title: Text(l10n.rateApp),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: _openRateApp,
+                onTap: () => requestInAppReview(ref),
               ),
               if (packageInfo.hasValue) ...[
                 const SizedBox(height: AppSpacing.s16),
