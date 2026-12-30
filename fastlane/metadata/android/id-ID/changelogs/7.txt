@@ -1,0 +1,6 @@
+Rilis Google Play.
+- Font Nunito dan Inter disertakan di dalam aplikasi
+- Pencarian produk dengan barcode/QR dan input suara lokasi
+- Panduan notifikasi per produk di kartu produk
+- Tata letak responsif untuk tablet
+- Pilihan batch saat restok daftar belanja dan ekspor Excel item belum ditandai

@@ -1,0 +1,6 @@
+Google Play release.
+- Bundled Nunito and Inter fonts
+- Barcode/QR product search and location voice input
+- Per-product notification guide on product cards
+- Tablet-friendly responsive layout
+- Shopping list restock batch picker and Excel export for unmarked items
