@@ -1,6 +1,6 @@
-Pembaruan kesiapan F-Droid.
-- Font Nunito dan Inter disertakan di assets (tanpa unduh Google Fonts saat runtime)
-- Application ID baru com.rezamuaz.expirygo
-- Menghapus dependency Google Play Services / Play Review
-- Beri rating sekarang membuka halaman F-Droid
-- Menambahkan metadata pengajuan F-Droid
+Peningkatan.
+- Font Nunito dan Inter disertakan di assets
+- Application ID menjadi com.rezamuaz.expirygo
+- Pencarian produk dengan scan barcode/QR, panduan notifikasi kartu produk
+- Input suara lokasi produk, batch default 1
+- Tata letak responsif untuk tablet

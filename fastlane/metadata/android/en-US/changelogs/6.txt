@@ -1,6 +1,6 @@
-F-Droid readiness update.
-- Bundled Nunito and Inter fonts in assets (no runtime Google Fonts download)
-- New application id com.rezamuaz.expirygo
-- Removed Google Play Services / Play Review dependencies
-- Rate app now opens the F-Droid listing
-- Added bundled-font and F-Droid submission metadata
+Improvements.
+- Bundled Nunito and Inter fonts in assets
+- Application id updated to com.rezamuaz.expirygo
+- Product search with barcode/QR scan, product card notification guide
+- Voice input for product location, default batch 1
+- Tablet-friendly responsive layout

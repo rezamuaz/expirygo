@@ -22,7 +22,7 @@ is about to expire.
 - Export products to an Excel file (.xlsx) containing **Products** (including barcode & location) and **Categories** lookup sheets, and import products from a single-sheet Excel template (with sample data & existing categories) via `.xlsx` file picker; import shows a preview first, skips invalid rows, auto-creates unknown categories, and both files are shareable via the system share sheet (Google Sheets export kept disabled for later)
 - Send feedback from Settings opens a Google Form in the system browser via `url_launcher`, choosing the Indonesian or English form based on the active app language (configure `AppConstants.feedbackFormUrlId`/`feedbackFormUrlEn` or pass `--dart-define=FEEDBACK_FORM_URL_ID=...` and `--dart-define=FEEDBACK_FORM_URL_EN=...`)
 - App version and build number (from `package_info_plus`) shown in the Settings and Login footers
-- Update prompt via `upgrader` on Android/iOS (disabled in F-Droid builds); Rate app in Settings opens the F-Droid listing
+- Update prompt via `upgrader` on Android/iOS, plus in-app review via `advanced_in_app_review` (Settings Rate app button and after export/import success)
 - Light, dark, and system theme with the choice persisted; theme selector and language selector in Settings; Two selectable Material 3 theme styles persisted in Settings: **Cozy Game** (2D cozy game-inspired styling (warm cream/terracotta/sage/honey palette, Nunito rounded font bundled in `assets/fonts`, pill buttons/chips, sticker-like outlined cards with soft shadow on Home/Settings/My Products/all Card widgets, filled rounded inputs with AppShapes.inputBorder, colorful switches/checkboxes/dialogs/snackbars/FAB, warm cocoa splash) and **Modern Business** (clean teal/white Material 3 with Inter bundled in `assets/fonts`, subtle borders, rectangular rounded buttons, flat cards); date format selectable in Settings (`dd/MM/yyyy`, `MM/dd/yyyy`, `yyyy/MM/dd`) and persisted
 - Localization in English and Indonesian with a language menu (Follow system / English / Bahasa Indonesia) that persists and also controls voice input language (ARB files in `lib/l10n/`)
 - Local email/password accounts in the SQLite `users` table with salted hashed passwords, register page, persistent session, and optional fingerprint app lock via `local_auth` (biometric prompt on next launch). Optional Proton OAuth can be configured via `PROTON_CLIENT_ID`/`PROTON_DISCOVERY_URL`; no Google Play Services dependency is present
@@ -84,16 +84,12 @@ Coding guidance for this project lives in
 [`.commandcode/skills/expirygo-dev/SKILL.md`](.commandcode/skills/expirygo-dev/SKILL.md).
 
 
-## F-Droid submission
 
-This repository keeps Google Play and F-Droid builds on separate branches:
-- `main` / `play`: Google Play build (Google Sign-In, in-app review, Play update prompt)
-- `fdroid`: F-Droid build (no Google Play Services / Play Core dependencies, `--dart-define=FDROID=true`, metadata in `fdroid/metadata/`)
+## Google Play release
 
-Both branches use package id `com.rezamuaz.expirygo` and GPL-3.0-or-later. Fonts (Nunito & Inter, SIL OFL) are bundled in `assets/fonts` so no runtime Google Fonts network fetch occurs. Fonts (Nunito & Inter, SIL OFL) are bundled in `assets/fonts` so no runtime Google Fonts network fetch occurs.
+The project focuses on Google Play (`main` and `play` branches are the Google Play build; package id `com.rezamuaz.expirygo`).
 
-- Localized store metadata: `fastlane/metadata/android/en-US/` and `fastlane/metadata/android/id-ID/` (title, short/full description, changelog, icon, feature graphic).
-- Ready-to-copy fdroiddata recipe: `fdroid/metadata/com.rezamuaz.expirygo.yml`.
-- F-Droid build lives on the `fdroid` branch; it uses `--dart-define=FDROID=true` to disable the Play Store update prompt and contains no Google Play Services / Play Core dependencies.
-- Before submitting: bump/tag a release, replace `REPLACE_WITH_RELEASE_COMMIT_HASH` in the fdroiddata YAML with the full release commit hash, optionally add real phone screenshots under `fastlane/metadata/android/<locale>/images/phoneScreenshots/`, then fork `https://gitlab.com/fdroid/fdroiddata`, copy `fdroid/metadata/com.rezamuaz.expirygo.yml` to `metadata/`, and open a merge request on GitLab.
-- License: `LICENSE` (GNU GPL v3.0 or later). Confirm this license choice before submitting if a different FLOSS license is preferred.
+- Store metadata and changelogs: `fastlane/metadata/android/en-US/` and `id-ID/`.
+- Fonts (Nunito & Inter, SIL OFL) are bundled in `assets/fonts`.
+- Build release: `flutter build appbundle --release` or `flutter build apk --release`.
+- Before publishing, configure your own upload keystore in `android/app/build.gradle.kts` (the default config currently uses the debug signing key for local release testing) and add real phone screenshots to `fastlane/metadata/android/<locale>/images/phoneScreenshots/`.
